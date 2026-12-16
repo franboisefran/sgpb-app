@@ -13,7 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/fonts';
 
-const MASCOTE_IMG = require('../../assets/images/mascote-paelito.png');
+const MASCOTE_IMG = require('../../assets/images/paelito-mascot.png');
 
 const LOADING_MESSAGES = [
   'Aquecendo os tachos solidários...',

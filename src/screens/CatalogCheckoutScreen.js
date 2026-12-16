@@ -42,21 +42,21 @@ const PAELLA_GROUP_META = [
     title: 'Paella de frutos do mar',
     desc: 'Camarão, lula e mexilhão no arroz ao açafrão espanhol',
     badge: { text: 'Mais pedido', bg: COLORS.tomate, color: COLORS.branco },
-    image: require('../../assets/images/paella-marinera.png'),
+    image: require('../../assets/images/seafood-paella.png'),
   },
   {
     key: 'meat',
     title: 'Paella de carnes',
     desc: 'Frango, lombo suíno e linguiça artesanal bem temperados',
     badge: { text: 'Tradicional', bg: COLORS.acafrao, color: COLORS.preto },
-    image: require('../../assets/images/paella-valenciana.png'),
+    image: require('../../assets/images/meat-paella.png'),
   },
   {
     key: 'veggie',
     title: 'Paella veggie',
     desc: 'Cogumelos frescos, alcachofras e pimentões selecionados',
     badge: { text: 'Vegetariana', bg: '#2E7D32', color: COLORS.branco },
-    image: require('../../assets/images/paella-vegetariana.png'),
+    image: require('../../assets/images/veggie-paella.png'),
   },
 ];
 

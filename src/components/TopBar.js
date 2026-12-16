@@ -4,7 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/fonts';
 
-const MASCOTE_IMG = require('../../assets/images/mascote-paelito.png');
+const MASCOTE_IMG = require('../../assets/images/paelito-mascot.png');
 
 export default function TopBar({ cartCount = 0, onOpenCart, onLogout }) {
   return (
