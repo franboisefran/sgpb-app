@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons, Feather } from '@expo/vector-icons';
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/fonts';
+import { useEvent } from '../context/EventContext';
 import AdminTopBar from '../components/AdminTopBar';
 import AdminBottomTabBar from '../components/AdminBottomTabBar';
 import AdminCheckinScreen from './AdminCheckinScreen';
@@ -21,6 +22,7 @@ import AdminStockScreen from './AdminStockScreen';
 import { api } from '../services/api';
 
 export default function AdminScreen({ user, onLogout }) {
+  const { eventId, refreshEvent } = useEvent();
   const role = user?.role ? user.role.toUpperCase() : 'ADMIN';
   const initialTab =
     role === 'VOLUNTEER'
@@ -42,7 +44,7 @@ export default function AdminScreen({ user, onLogout }) {
   // Modal de Venda Balcão / Parceiro
   const [saleModalVisible, setSaleModalVisible] = useState(false);
   const [products, setProducts] = useState([]);
-  const [selectedProductId, setSelectedProductId] = useState(1);
+  const [selectedProductId, setSelectedProductId] = useState(null);
   const [saleQty, setSaleQty] = useState(1);
   const [paymentMethod, setPaymentMethod] = useState('PIX'); // PIX | CARD | CASH
 
@@ -50,27 +52,36 @@ export default function AdminScreen({ user, onLogout }) {
     try {
       const [dash, prods] = await Promise.all([
         role === 'ADMIN' ? api.getDashboard() : Promise.resolve(null),
-        api.listProducts(1),
+        api.listProducts(eventId),
       ]);
       if (dash) setDashboard(dash);
       if (prods?.length) {
         setProducts(prods);
-        setSelectedProductId(prods[0].id);
+        setSelectedProductId((prev) => prev ?? prods[0].id);
       }
     } catch {
       // Mantém estado atual se offline
     }
-  }, [role]);
+  }, [eventId, role]);
 
   useEffect(() => {
     loadDashboard();
   }, [loadDashboard]);
 
   const handleRegisterManualSale = async () => {
+    if (!user?.id) {
+      Alert.alert('Sessão inválida', 'Faça login novamente para registrar vendas.');
+      return;
+    }
+    if (!selectedProductId) {
+      Alert.alert('Produto obrigatório', 'Selecione um produto antes de confirmar a venda.');
+      return;
+    }
+
     try {
       const order = await api.createOrder({
-        eventId: 1,
-        userId: user?.id || 1,
+        eventId,
+        userId: user.id,
         origin: role === 'PARTNER' ? 'PARTNER' : 'BALCAO',
         donationAmount: 0,
         items: [{ productId: selectedProductId, quantity: saleQty }],
@@ -88,7 +99,7 @@ export default function AdminScreen({ user, onLogout }) {
         'Venda registrada!',
         `Pedido #${order.orderNumber} confirmado via ${paymentMethod} e liberado para retirada`
       );
-      loadDashboard();
+      await Promise.all([loadDashboard(), refreshEvent()]);
     } catch (err) {
       Alert.alert('Erro ao registrar venda', err.message);
     }
@@ -227,24 +238,26 @@ export default function AdminScreen({ user, onLogout }) {
             </Text>
 
             <Text style={styles.inputLabel}>Produto</Text>
-            <ScrollView style={{ maxHeight: 140, marginBottom: 10 }}>
-              {products.slice(0, 12).map((p) => (
-                <TouchableOpacity
-                  key={p.id}
-                  style={[
-                    styles.prodSelectRow,
-                    selectedProductId === p.id && styles.prodSelectRowActive,
-                  ]}
-                  onPress={() => setSelectedProductId(p.id)}
-                >
-                  <Text style={styles.prodSelectName} numberOfLines={1}>
-                    {p.name}
-                  </Text>
-                  <Text style={styles.prodSelectPrice}>
-                    R$ {Number(p.price).toFixed(2).replace('.', ',')}
-                  </Text>
-                </TouchableOpacity>
-              ))}
+            <ScrollView style={{ maxHeight: 150, marginBottom: 10 }}>
+              {products
+                .filter((p) => p.isActive !== false)
+                .map((p) => (
+                  <TouchableOpacity
+                    key={p.id}
+                    style={[
+                      styles.prodSelectRow,
+                      selectedProductId === p.id && styles.prodSelectRowActive,
+                    ]}
+                    onPress={() => setSelectedProductId(p.id)}
+                  >
+                    <Text style={styles.prodSelectName} numberOfLines={1}>
+                      {p.name}
+                    </Text>
+                    <Text style={styles.prodSelectPrice}>
+                      R$ {Number(p.price).toFixed(2).replace('.', ',')}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
             </ScrollView>
 
             <View style={styles.qtyRow}>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   View,
   Text,
@@ -12,37 +12,37 @@ import {
 import { Ionicons, Feather } from '@expo/vector-icons';
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/fonts';
+import { useEvent } from '../context/EventContext';
 import { api } from '../services/api';
 import PixPaymentBox from '../components/PixPaymentBox';
 
-export const CHECKOUT_CATALOG = [
-  { id: 1, name: 'Paella de frutos do mar (individual)', label: 'Individual', weight: '450g', price: 50.0 },
-  { id: 2, name: 'Paella de frutos do mar (2 pessoas)', label: 'Para 2 pessoas', weight: '900g', price: 95.0 },
-  { id: 3, name: 'Paella de frutos do mar (4 pessoas)', label: 'Para 4 pessoas', weight: '1,8kg', price: 180.0 },
-  { id: 4, name: 'Paella de carnes (individual)', label: 'Individual', weight: '450g', price: 45.0 },
-  { id: 5, name: 'Paella de carnes (2 pessoas)', label: 'Para 2 pessoas', weight: '900g', price: 85.0 },
-  { id: 6, name: 'Paella de carnes (4 pessoas)', label: 'Para 4 pessoas', weight: '1,8kg', price: 160.0 },
-  { id: 7, name: 'Paella veggie (individual)', label: 'Individual', weight: '450g', price: 40.0 },
-  { id: 8, name: 'Paella veggie (2 pessoas)', label: 'Para 2 pessoas', weight: '900g', price: 75.0 },
-  { id: 9, name: 'Paella veggie (4 pessoas)', label: 'Para 4 pessoas', weight: '1,8kg', price: 140.0 },
-  { id: 10, name: 'Combo Paelito frutos do mar', label: 'Frutos do mar', weight: '', price: 65.0 },
-  { id: 11, name: 'Combo Paelito carnes', label: 'Carnes', weight: '', price: 60.0 },
-  { id: 12, name: 'Combo Paelito veggie', label: 'Veggie', weight: '', price: 55.0 },
-  { id: 13, name: 'Refrigerante lata (350mL)', label: 'Refrigerante lata (350mL)', sub: 'Coca-Cola, Pepsi ou Guaraná', price: 6.0 },
-  { id: 14, name: 'Refrigerante 600mL', label: 'Refrigerante 600mL', sub: 'Coca-Cola, Pepsi ou Guaraná', price: 9.0 },
-  { id: 15, name: 'Refrigerante 2L', label: 'Refrigerante 2L', sub: 'Coca-Cola, Pepsi ou Guaraná', price: 14.0 },
-  { id: 16, name: 'Água mineral (500mL)', label: 'Água mineral (500mL)', sub: 'Com ou sem gás', price: 4.0 },
-  { id: 17, name: 'Suco integral (300mL)', label: 'Suco integral (300mL)', sub: 'Uva ou laranja', price: 8.0 },
+const OFFLINE_CATALOG = [
+  { id: 1, name: 'Paella de frutos do mar (individual)', label: 'Individual', weight: '450g', price: 50.0, groupKey: 'seafood', category: 'Paellas' },
+  { id: 2, name: 'Paella de frutos do mar (2 pessoas)', label: 'Para 2 pessoas', weight: '900g', price: 95.0, groupKey: 'seafood', category: 'Paellas' },
+  { id: 3, name: 'Paella de frutos do mar (4 pessoas)', label: 'Para 4 pessoas', weight: '1,8kg', price: 180.0, groupKey: 'seafood', category: 'Paellas' },
+  { id: 4, name: 'Paella de carnes (individual)', label: 'Individual', weight: '450g', price: 45.0, groupKey: 'meat', category: 'Paellas' },
+  { id: 5, name: 'Paella de carnes (2 pessoas)', label: 'Para 2 pessoas', weight: '900g', price: 85.0, groupKey: 'meat', category: 'Paellas' },
+  { id: 6, name: 'Paella de carnes (4 pessoas)', label: 'Para 4 pessoas', weight: '1,8kg', price: 160.0, groupKey: 'meat', category: 'Paellas' },
+  { id: 7, name: 'Paella veggie (individual)', label: 'Individual', weight: '450g', price: 40.0, groupKey: 'veggie', category: 'Paellas' },
+  { id: 8, name: 'Paella veggie (2 pessoas)', label: 'Para 2 pessoas', weight: '900g', price: 75.0, groupKey: 'veggie', category: 'Paellas' },
+  { id: 9, name: 'Paella veggie (4 pessoas)', label: 'Para 4 pessoas', weight: '1,8kg', price: 140.0, groupKey: 'veggie', category: 'Paellas' },
+  { id: 10, name: 'Combo Paelito frutos do mar', label: 'Frutos do mar', weight: '', price: 65.0, groupKey: 'combo', category: 'Combos' },
+  { id: 11, name: 'Combo Paelito carnes', label: 'Carnes', weight: '', price: 60.0, groupKey: 'combo', category: 'Combos' },
+  { id: 12, name: 'Combo Paelito veggie', label: 'Veggie', weight: '', price: 55.0, groupKey: 'combo', category: 'Combos' },
+  { id: 13, name: 'Refrigerante lata (350mL)', label: 'Refrigerante lata (350mL)', sub: 'Coca-Cola, Pepsi ou Guaraná', price: 6.0, groupKey: 'drink', category: 'Bebidas' },
+  { id: 14, name: 'Refrigerante 600mL', label: 'Refrigerante 600mL', sub: 'Coca-Cola, Pepsi ou Guaraná', price: 9.0, groupKey: 'drink', category: 'Bebidas' },
+  { id: 15, name: 'Refrigerante 2L', label: 'Refrigerante 2L', sub: 'Coca-Cola, Pepsi ou Guaraná', price: 14.0, groupKey: 'drink', category: 'Bebidas' },
+  { id: 16, name: 'Água mineral (500mL)', label: 'Água mineral (500mL)', sub: 'Com ou sem gás', price: 4.0, groupKey: 'drink', category: 'Bebidas' },
+  { id: 17, name: 'Suco integral (300mL)', label: 'Suco integral (300mL)', sub: 'Uva ou laranja', price: 8.0, groupKey: 'drink', category: 'Bebidas' },
 ];
 
-const PAELLA_GROUPS = [
+const PAELLA_GROUP_META = [
   {
     key: 'seafood',
     title: 'Paella de frutos do mar',
     desc: 'Camarão, lula e mexilhão no arroz ao açafrão espanhol',
     badge: { text: 'Mais pedido', bg: COLORS.tomate, color: COLORS.branco },
     image: require('../../assets/images/paella-marinera.png'),
-    itemIds: [1, 2, 3],
   },
   {
     key: 'meat',
@@ -50,7 +50,6 @@ const PAELLA_GROUPS = [
     desc: 'Frango, lombo suíno e linguiça artesanal bem temperados',
     badge: { text: 'Tradicional', bg: COLORS.acafrao, color: COLORS.preto },
     image: require('../../assets/images/paella-valenciana.png'),
-    itemIds: [4, 5, 6],
   },
   {
     key: 'veggie',
@@ -58,19 +57,32 @@ const PAELLA_GROUPS = [
     desc: 'Cogumelos frescos, alcachofras e pimentões selecionados',
     badge: { text: 'Vegetariana', bg: '#2E7D32', color: COLORS.branco },
     image: require('../../assets/images/paella-vegetariana.png'),
-    itemIds: [7, 8, 9],
   },
 ];
 
-const COMBO_GROUP = {
+const COMBO_META = {
   title: 'Combo Paelito',
   desc: 'Porção individual + 4 minichurros artesanais + refrigerante lata ou água grátis',
   badge: { text: '+ Refri ou água grátis', bg: COLORS.mediterraneo, color: COLORS.branco },
   image: 'https://images.unsplash.com/photo-1624371414361-e670edf4898d?w=900',
-  itemIds: [10, 11, 12],
 };
 
-const DRINK_IDS = [13, 14, 15, 16, 17];
+const formatOptionLabel = (product) => {
+  const name = product.name || '';
+  if (product.groupKey === 'combo') {
+    const cleaned = name.replace(/^Combo Paelito\s*/i, '').trim();
+    return cleaned ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1) : name;
+  }
+  if (['seafood', 'meat', 'veggie'].includes(product.groupKey)) {
+    const match = name.match(/\(([^)]+)\)/);
+    if (match) {
+      const inside = match[1].trim();
+      if (inside.toLowerCase() === 'individual') return 'Individual';
+      return `Para ${inside}`;
+    }
+  }
+  return name;
+};
 
 export default function CatalogCheckoutScreen({
   user,
@@ -82,10 +94,19 @@ export default function CatalogCheckoutScreen({
   onOrderFinished,
   scrollToSummaryTrigger,
 }) {
+  const {
+    eventId,
+    formattedDate,
+    pickupWindow,
+    locationRaw,
+    suggestedDonation,
+    refreshEvent,
+  } = useEvent();
+
   const [includeDonation, setIncludeDonation] = useState(false);
-  const [fullName, setFullName] = useState(user?.name || 'Cliente');
-  const [email, setEmail] = useState(user?.email || 'cliente@email.com');
-  const [whatsapp, setWhatsapp] = useState(user?.phone || '(48) 99842-1082');
+  const [fullName, setFullName] = useState(user?.name || '');
+  const [email, setEmail] = useState(user?.email || '');
+  const [whatsapp, setWhatsapp] = useState(user?.phone || '');
   const [couponCode, setCouponCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [pendingOrder, setPendingOrder] = useState(null);
@@ -94,31 +115,57 @@ export default function CatalogCheckoutScreen({
   const summaryYRef = useRef(0);
   const pendingScrollRef = useRef(false);
 
-  const mergedCatalog = CHECKOUT_CATALOG.map((base) => {
-    const fromApi = apiProducts.find((p) => Number(p.id) === base.id);
-    if (!fromApi) return { ...base, stockLimit: 100, isActive: true };
-    return {
-      ...base,
-      name: fromApi.name || base.name,
-      price: Number(fromApi.price),
-      stockLimit: fromApi.stockLimit ?? 100,
-      isActive: fromApi.isActive !== false,
-    };
-  });
+  const allItems = useMemo(() => {
+    if (!apiProducts || apiProducts.length === 0) {
+      return OFFLINE_CATALOG.map((item) => ({
+        ...item,
+        stockLimit: 100,
+        isActive: true,
+      }));
+    }
 
-  const extraProducts = apiProducts
-    .filter((p) => Number(p.id) > 17)
-    .map((p) => ({
-      id: Number(p.id),
-      name: p.name,
-      label: p.name,
-      sub: p.description,
-      price: Number(p.price),
-      stockLimit: p.stockLimit ?? 50,
-      isActive: p.isActive !== false,
-    }));
+    return apiProducts.map((p) => {
+      const groupKey = p.groupKey || 'extra';
+      const isDrinkOrExtra = groupKey === 'drink' || groupKey === 'extra';
+      return {
+        id: Number(p.id),
+        name: p.name,
+        label: formatOptionLabel({ ...p, groupKey }),
+        weight: p.weightLabel || '',
+        sub: isDrinkOrExtra ? p.description : '',
+        price: Number(p.price),
+        stockLimit: p.stockLimit ?? 0,
+        isActive: p.isActive !== false,
+        category: p.category || 'Especiais',
+        groupKey,
+        badgeText: p.badgeText || '',
+      };
+    });
+  }, [apiProducts]);
 
-  const allItems = [...mergedCatalog, ...extraProducts];
+  const paellaGroups = useMemo(
+    () =>
+      PAELLA_GROUP_META.map((group) => ({
+        ...group,
+        items: allItems.filter((item) => item.groupKey === group.key),
+      })).filter((group) => group.items.length > 0),
+    [allItems]
+  );
+
+  const comboItems = useMemo(
+    () => allItems.filter((item) => item.groupKey === 'combo'),
+    [allItems]
+  );
+
+  const drinkItems = useMemo(
+    () => allItems.filter((item) => item.groupKey === 'drink'),
+    [allItems]
+  );
+
+  const extraItems = useMemo(
+    () => allItems.filter((item) => item.groupKey === 'extra'),
+    [allItems]
+  );
 
   const scrollToSummary = () => {
     scrollViewRef.current?.scrollTo({
@@ -143,17 +190,19 @@ export default function CatalogCheckoutScreen({
     return () => clearTimeout(fallbackTimer);
   }, [scrollToSummaryTrigger]);
 
-  const getItemById = (id) => allItems.find((p) => p.id === id);
-
   const selectedItems = allItems.filter((p) => (quantities[p.id] || 0) > 0);
   const productsTotal = selectedItems.reduce(
     (acc, item) => acc + item.price * (quantities[item.id] || 0),
     0
   );
-  const donationAmount = includeDonation ? 5.0 : 0.0;
+  const donationAmount = includeDonation ? suggestedDonation : 0.0;
   const grandTotal = productsTotal + donationAmount;
 
   const handleCreatePendingOrder = async () => {
+    if (!user?.id) {
+      Alert.alert('Sessão inválida', 'Faça login novamente para concluir seu pedido.');
+      return;
+    }
     if (selectedItems.length === 0) {
       Alert.alert('Sacola vazia', 'Selecione pelo menos 1 item para continuar.');
       return;
@@ -166,8 +215,8 @@ export default function CatalogCheckoutScreen({
     setLoading(true);
     try {
       const created = await api.createOrder({
-        eventId: 1,
-        userId: user?.id || 4,
+        eventId,
+        userId: user.id,
         origin: couponCode.trim() ? `CAMPANHA:${couponCode.trim().toUpperCase()}` : 'APP',
         donationAmount,
         items: selectedItems.map((item) => ({
@@ -201,6 +250,7 @@ export default function CatalogCheckoutScreen({
       const orderNum = pendingOrder.orderNumber;
       setPendingOrder(null);
       if (onClearCart) onClearCart();
+      refreshEvent();
 
       Alert.alert(
         'Pagamento confirmado!',
@@ -303,149 +353,167 @@ export default function CatalogCheckoutScreen({
       </Text>
 
       {/* Paellas */}
-      <View style={styles.catalogSectionHeader}>
-        <Text style={styles.catalogSectionTitle}>Paellas</Text>
-        <Text style={styles.catalogSectionCount}>3 sabores</Text>
-      </View>
+      {paellaGroups.length > 0 && (
+        <>
+          <View style={styles.catalogSectionHeader}>
+            <Text style={styles.catalogSectionTitle}>Paellas</Text>
+            <Text style={styles.catalogSectionCount}>{paellaGroups.length} sabores</Text>
+          </View>
 
-      {PAELLA_GROUPS.map((group) => {
-        const hasSelected = group.itemIds.some((id) => (quantities[id] || 0) > 0);
-        return (
+          {paellaGroups.map((group) => {
+            const hasSelected = group.items.some((item) => (quantities[item.id] || 0) > 0);
+            return (
+              <View
+                key={group.key}
+                style={[styles.groupCard, hasSelected && styles.groupCardSelected]}
+              >
+                <View style={styles.groupImageWrap}>
+                  <Image source={group.image} style={styles.groupImage} />
+                  <View style={[styles.groupBadge, { backgroundColor: group.badge.bg }]}>
+                    <Text style={[styles.groupBadgeText, { color: group.badge.color }]}>
+                      {group.badge.text}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.groupHeader}>
+                  <Text style={styles.groupTitle}>{group.title}</Text>
+                  <Text style={styles.groupDesc}>{group.desc}</Text>
+                </View>
+
+                <View style={styles.optionsList}>
+                  {group.items.map((item, idx) =>
+                    renderOptionRow(item, idx === group.items.length - 1)
+                  )}
+                </View>
+              </View>
+            );
+          })}
+        </>
+      )}
+
+      {/* Combo Paelito */}
+      {comboItems.length > 0 && (
+        <>
+          <View style={styles.catalogSectionHeader}>
+            <Text style={styles.catalogSectionTitle}>Combo Paelito</Text>
+          </View>
+
           <View
-            key={group.key}
-            style={[styles.groupCard, hasSelected && styles.groupCardSelected]}
+            style={[
+              styles.groupCard,
+              comboItems.some((item) => (quantities[item.id] || 0) > 0) && styles.groupCardSelected,
+            ]}
           >
             <View style={styles.groupImageWrap}>
-              <Image source={group.image} style={styles.groupImage} />
-              <View style={[styles.groupBadge, { backgroundColor: group.badge.bg }]}>
-                <Text style={[styles.groupBadgeText, { color: group.badge.color }]}>
-                  {group.badge.text}
+              <Image source={{ uri: COMBO_META.image }} style={styles.groupImage} />
+              <View style={[styles.groupBadge, { backgroundColor: COMBO_META.badge.bg }]}>
+                <Text style={[styles.groupBadgeText, { color: COMBO_META.badge.color }]}>
+                  {COMBO_META.badge.text}
                 </Text>
               </View>
             </View>
 
             <View style={styles.groupHeader}>
-              <Text style={styles.groupTitle}>{group.title}</Text>
-              <Text style={styles.groupDesc}>{group.desc}</Text>
+              <Text style={styles.groupTitle}>{COMBO_META.title}</Text>
+              <Text style={styles.groupDesc}>{COMBO_META.desc}</Text>
             </View>
 
             <View style={styles.optionsList}>
-              {group.itemIds.map((id, idx) =>
-                renderOptionRow(getItemById(id), idx === group.itemIds.length - 1)
+              {comboItems.map((item, idx) =>
+                renderOptionRow(item, idx === comboItems.length - 1)
               )}
             </View>
           </View>
-        );
-      })}
-
-      {/* Combo Paelito */}
-      <View style={styles.catalogSectionHeader}>
-        <Text style={styles.catalogSectionTitle}>Combo Paelito</Text>
-      </View>
-
-      <View
-        style={[
-          styles.groupCard,
-          COMBO_GROUP.itemIds.some((id) => (quantities[id] || 0) > 0) && styles.groupCardSelected,
-        ]}
-      >
-        <View style={styles.groupImageWrap}>
-          <Image source={{ uri: COMBO_GROUP.image }} style={styles.groupImage} />
-          <View style={[styles.groupBadge, { backgroundColor: COMBO_GROUP.badge.bg }]}>
-            <Text style={[styles.groupBadgeText, { color: COMBO_GROUP.badge.color }]}>
-              {COMBO_GROUP.badge.text}
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.groupHeader}>
-          <Text style={styles.groupTitle}>{COMBO_GROUP.title}</Text>
-          <Text style={styles.groupDesc}>{COMBO_GROUP.desc}</Text>
-        </View>
-
-        <View style={styles.optionsList}>
-          {COMBO_GROUP.itemIds.map((id, idx) =>
-            renderOptionRow(getItemById(id), idx === COMBO_GROUP.itemIds.length - 1)
-          )}
-        </View>
-      </View>
+        </>
+      )}
 
       {/* Bebidas */}
-      <View style={styles.catalogSectionHeader}>
-        <Text style={styles.catalogSectionTitle}>Bebidas</Text>
-        <Text style={styles.catalogSectionCount}>Retirada gelada no local</Text>
-      </View>
-
-      <View
-        style={[
-          styles.drinksCard,
-          DRINK_IDS.some((id) => (quantities[id] || 0) > 0) && styles.groupCardSelected,
-        ]}
-      >
-        {DRINK_IDS.map((id, idx) =>
-          renderOptionRow(getItemById(id), idx === DRINK_IDS.length - 1)
-        )}
-      </View>
-
-      {/* Itens adicionais cadastrados pelo Admin */}
-      {extraProducts.length > 0 && (
+      {drinkItems.length > 0 && (
         <>
           <View style={styles.catalogSectionHeader}>
-            <Text style={styles.catalogSectionTitle}>Especiais do evento</Text>
-            <Text style={styles.catalogSectionCount}>{extraProducts.length} itens</Text>
+            <Text style={styles.catalogSectionTitle}>Bebidas</Text>
+            <Text style={styles.catalogSectionCount}>Retirada gelada no local</Text>
           </View>
-          <View style={styles.drinksCard}>
-            {extraProducts.map((item, idx) =>
-              renderOptionRow(item, idx === extraProducts.length - 1)
+
+          <View
+            style={[
+              styles.drinksCard,
+              drinkItems.some((item) => (quantities[item.id] || 0) > 0) && styles.groupCardSelected,
+            ]}
+          >
+            {drinkItems.map((item, idx) =>
+              renderOptionRow(item, idx === drinkItems.length - 1)
             )}
           </View>
         </>
       )}
 
-      {/* Doação pedagógica ABADEUS — card interativo no padrão de pedido */}
-      <View style={styles.catalogSectionHeader}>
-        <Text style={styles.catalogSectionTitle}>Contribuição opcional</Text>
-        <Text style={styles.catalogSectionCount}>Kit escolar infantil</Text>
-      </View>
-
-      <TouchableOpacity
-        style={[styles.donationCard, includeDonation && styles.donationCardActive]}
-        onPress={() => !pendingOrder && setIncludeDonation(!includeDonation)}
-        activeOpacity={0.85}
-      >
-        <View style={styles.donationTopRow}>
-          <View style={styles.donationIconCircle}>
-            <Ionicons name="school" size={20} color="#8B5E08" />
+      {/* Itens adicionais cadastrados pelo Admin */}
+      {extraItems.length > 0 && (
+        <>
+          <View style={styles.catalogSectionHeader}>
+            <Text style={styles.catalogSectionTitle}>Especiais do evento</Text>
+            <Text style={styles.catalogSectionCount}>{extraItems.length} itens</Text>
           </View>
-          <View style={{ flex: 1 }}>
-            <View style={styles.donationTitleRow}>
-              <Text style={styles.donationTitle}>Doação pedagógica ABADEUS</Text>
+          <View style={styles.drinksCard}>
+            {extraItems.map((item, idx) =>
+              renderOptionRow(item, idx === extraItems.length - 1)
+            )}
+          </View>
+        </>
+      )}
+
+      {/* Doação pedagógica ABADEUS */}
+      {suggestedDonation > 0 && (
+        <>
+          <View style={styles.catalogSectionHeader}>
+            <Text style={styles.catalogSectionTitle}>Contribuição opcional</Text>
+            <Text style={styles.catalogSectionCount}>Kit escolar infantil</Text>
+          </View>
+
+          <TouchableOpacity
+            style={[styles.donationCard, includeDonation && styles.donationCardActive]}
+            onPress={() => !pendingOrder && setIncludeDonation(!includeDonation)}
+            activeOpacity={0.85}
+          >
+            <View style={styles.donationTopRow}>
+              <View style={styles.donationIconCircle}>
+                <Ionicons name="school" size={20} color="#8B5E08" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <View style={styles.donationTitleRow}>
+                  <Text style={styles.donationTitle}>Doação pedagógica ABADEUS</Text>
+                </View>
+                <Text style={styles.donationSub}>
+                  Adicione 1 kit escolar infantil ao seu pedido para apoiar as oficinas da instituição
+                </Text>
+              </View>
             </View>
-            <Text style={styles.donationSub}>
-              Adicione 1 kit escolar infantil ao seu pedido para apoiar as oficinas da instituição
-            </Text>
-          </View>
-        </View>
 
-        <View style={styles.donationFooterRow}>
-          <Text style={styles.donationPrice}>+ R$ 5,00</Text>
-          <View style={[styles.donationBtn, includeDonation && styles.donationBtnActive]}>
-            <Ionicons
-              name={includeDonation ? 'checkmark-circle' : 'add-circle-outline'}
-              size={15}
-              color={includeDonation ? COLORS.branco : COLORS.tomate}
-            />
-            <Text
-              style={[
-                styles.donationBtnText,
-                includeDonation && styles.donationBtnTextActive,
-              ]}
-            >
-              {includeDonation ? 'Adicionado' : 'Adicionar ao pedido'}
-            </Text>
-          </View>
-        </View>
-      </TouchableOpacity>
+            <View style={styles.donationFooterRow}>
+              <Text style={styles.donationPrice}>
+                + R$ {suggestedDonation.toFixed(2).replace('.', ',')}
+              </Text>
+              <View style={[styles.donationBtn, includeDonation && styles.donationBtnActive]}>
+                <Ionicons
+                  name={includeDonation ? 'checkmark-circle' : 'add-circle-outline'}
+                  size={15}
+                  color={includeDonation ? COLORS.branco : COLORS.tomate}
+                />
+                <Text
+                  style={[
+                    styles.donationBtnText,
+                    includeDonation && styles.donationBtnTextActive,
+                  ]}
+                >
+                  {includeDonation ? 'Adicionado' : 'Adicionar ao pedido'}
+                </Text>
+              </View>
+            </View>
+          </TouchableOpacity>
+        </>
+      )}
 
       {/* Dados para retirada + Cupom/Campanha */}
       <View style={styles.sectionCard}>
@@ -460,6 +528,7 @@ export default function CatalogCheckoutScreen({
           value={fullName}
           onChangeText={setFullName}
           placeholder="Seu nome completo"
+          placeholderTextColor={COLORS.cinzaTexto}
         />
 
         <Text style={styles.inputLabel}>E-mail para recibo e QR Code</Text>
@@ -470,6 +539,7 @@ export default function CatalogCheckoutScreen({
           keyboardType="email-address"
           autoCapitalize="none"
           placeholder="seu@email.com"
+          placeholderTextColor={COLORS.cinzaTexto}
         />
 
         <Text style={styles.inputLabel}>WhatsApp (aviso de pedido pronto)</Text>
@@ -479,6 +549,7 @@ export default function CatalogCheckoutScreen({
           onChangeText={setWhatsapp}
           keyboardType="phone-pad"
           placeholder="(48) 99999-9999"
+          placeholderTextColor={COLORS.cinzaTexto}
         />
 
         <Text style={styles.inputLabel}>Código de parceiro ou campanha (opcional)</Text>
@@ -536,7 +607,9 @@ export default function CatalogCheckoutScreen({
         {includeDonation && (
           <View style={styles.summaryLine}>
             <Text style={styles.summaryItemText}>Doação pedagógica ABADEUS</Text>
-            <Text style={styles.summaryItemValue}>R$ 5,00</Text>
+            <Text style={styles.summaryItemValue}>
+              R$ {suggestedDonation.toFixed(2).replace('.', ',')}
+            </Text>
           </View>
         )}
 
@@ -555,7 +628,7 @@ export default function CatalogCheckoutScreen({
         </View>
       </View>
 
-      {/* Local de retirada (acima do pagamento Pix) */}
+      {/* Local de retirada */}
       <View style={styles.pickupLocationCard}>
         <View style={styles.pickupIconBox}>
           <Feather name="map-pin" size={20} color={COLORS.tomate} />
@@ -563,12 +636,16 @@ export default function CatalogCheckoutScreen({
         <View style={{ flex: 1 }}>
           <Text style={styles.pickupCardOverline}>Local de retirada (drive-thru e salão)</Text>
           <Text style={styles.pickupCardTitle}>
-            Centro Comunitário ABADEUS • Bairro Cristo Redentor, Criciúma/SC
+            {locationRaw || 'Centro Comunitário ABADEUS • Criciúma/SC'}
           </Text>
-          <View style={styles.pickupTimeRow}>
-            <Feather name="clock" size={12} color={COLORS.cinzaTexto} />
-            <Text style={styles.pickupCardTime}>Sábado, das 11h30 às 14h30</Text>
-          </View>
+          {(!!formattedDate || !!pickupWindow) && (
+            <View style={styles.pickupTimeRow}>
+              <Feather name="clock" size={12} color={COLORS.cinzaTexto} />
+              <Text style={styles.pickupCardTime}>
+                {[formattedDate, pickupWindow].filter(Boolean).join(' • ')}
+              </Text>
+            </View>
+          )}
         </View>
       </View>
 
@@ -1067,5 +1144,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: COLORS.cinzaTexto,
     fontFamily: FONTS.bodySemiBold,
+    flex: 1,
   },
 });

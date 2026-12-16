@@ -12,17 +12,23 @@ import {
 import { Ionicons, Feather } from '@expo/vector-icons';
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/fonts';
+import { useEvent } from '../context/EventContext';
 import EventFaqAccordion from '../components/EventFaqAccordion';
 
 export default function EventInfoScreen({ onOrderNow }) {
+  const {
+    formattedDate,
+    pickupWindow,
+    locationTitle,
+    locationAddress,
+    locationRaw,
+  } = useEvent();
+
   const handleOpenGps = () => {
-    const addressQuery = encodeURIComponent(
-      'ABADEUS Rua Maria Salete de Oliveira, 422, Cristo Redentor, Criciúma, SC'
-    );
-    const url = `https://www.google.com/maps/search/?api=1&query=${addressQuery}`;
-    Linking.openURL(url).catch(() =>
-      Alert.alert('Mapa', 'Endereço: Rua Maria Salete de Oliveira, 422 - Cristo Redentor, Criciúma/SC')
-    );
+    const addressText =
+      locationRaw || 'ABADEUS Rua Maria Salete de Oliveira, 422, Cristo Redentor, Criciúma, SC';
+    const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressText)}`;
+    Linking.openURL(url).catch(() => Alert.alert('Mapa', `Endereço: ${addressText}`));
   };
 
   return (
@@ -144,8 +150,12 @@ export default function EventInfoScreen({ onOrderNow }) {
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.scheduleLabel}>Data e horário</Text>
-            <Text style={styles.scheduleMain}>Sábado, 28 de novembro de 2026</Text>
-            <Text style={styles.scheduleSub}>Das 11h30 às 14h30 (pontual)</Text>
+            <Text style={styles.scheduleMain}>
+              {formattedDate || 'Data a confirmar'}
+            </Text>
+            {!!pickupWindow && (
+              <Text style={styles.scheduleSub}>Das {pickupWindow} (pontual)</Text>
+            )}
           </View>
         </View>
 
@@ -157,10 +167,12 @@ export default function EventInfoScreen({ onOrderNow }) {
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.scheduleLabel}>Local de retirada</Text>
-            <Text style={styles.scheduleMain}>Centro Comunitário ABADEUS</Text>
-            <Text style={styles.scheduleSub}>
-              Rua Maria Salete de Oliveira, 422 • Cristo Redentor, Criciúma/SC
+            <Text style={styles.scheduleMain}>
+              {locationTitle || 'Centro Comunitário ABADEUS'}
             </Text>
+            {!!locationAddress && (
+              <Text style={styles.scheduleSub}>{locationAddress}</Text>
+            )}
           </View>
         </View>
 

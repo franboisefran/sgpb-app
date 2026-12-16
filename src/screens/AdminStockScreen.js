@@ -14,9 +14,17 @@ import {
 import { Ionicons, Feather } from '@expo/vector-icons';
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/fonts';
+import { useEvent } from '../context/EventContext';
 import { api } from '../services/api';
 
+const PRODUCT_CATEGORIES = [
+  { label: 'Especiais', groupKey: 'extra' },
+  { label: 'Bebidas', groupKey: 'drink' },
+  { label: 'Combos', groupKey: 'combo' },
+];
+
 export default function AdminStockScreen() {
+  const { eventId, activeEvent, refreshEvent } = useEvent();
   const [products, setProducts] = useState([]);
   const [batches, setBatches] = useState([]);
   const [modalVisible, setModalVisible] = useState(false);
@@ -26,19 +34,20 @@ export default function AdminStockScreen() {
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
   const [stockLimit, setStockLimit] = useState('50');
+  const [category, setCategory] = useState('Especiais');
 
   const loadData = useCallback(async () => {
     try {
       const [prods, batchList] = await Promise.all([
-        api.listProducts(1),
-        api.listBatches(1),
+        api.listProducts(eventId),
+        api.listBatches(eventId),
       ]);
       setProducts(prods || []);
       setBatches(batchList || []);
     } catch (err) {
       Alert.alert('Erro ao carregar estoque', err.message);
     }
-  }, []);
+  }, [eventId]);
 
   useEffect(() => {
     loadData();
@@ -51,7 +60,7 @@ export default function AdminStockScreen() {
   const handleToggleProduct = async (productId) => {
     try {
       await api.toggleProduct(productId);
-      loadData();
+      await Promise.all([loadData(), refreshEvent()]);
     } catch (err) {
       Alert.alert('Erro', err.message);
     }
@@ -60,10 +69,14 @@ export default function AdminStockScreen() {
   const handleReleaseExtraBatch = async () => {
     try {
       const nextNum = batches.length + 1;
-      await api.createBatch(1, {
+      const defaultSaleEnd =
+        activeEvent?.pickupEnd ||
+        (activeEvent?.eventDate ? `${activeEvent.eventDate}T14:30:00` : new Date().toISOString().slice(0, 19));
+
+      await api.createBatch(eventId, {
         name: `${nextNum}º Lote Solidário`,
         saleStart: new Date().toISOString().slice(0, 19),
-        saleEnd: '2026-11-28T14:30:00',
+        saleEnd: defaultSaleEnd,
         isActive: true,
       });
       Alert.alert('Lote criado!', `${nextNum}º Lote Solidário ativado no servidor.`);
@@ -92,12 +105,17 @@ export default function AdminStockScreen() {
       return;
     }
 
+    const selectedCat =
+      PRODUCT_CATEGORIES.find((c) => c.label === category) || PRODUCT_CATEGORIES[0];
+
     try {
-      await api.createProduct(1, {
+      await api.createProduct(eventId, {
         name: name.trim(),
         description: description.trim() || 'Item oficial Paelito ABADEUS',
         price: parsedPrice,
         stockLimit: parsedStock,
+        category: selectedCat.label,
+        groupKey: selectedCat.groupKey,
         isActive: true,
       });
       setModalVisible(false);
@@ -105,8 +123,9 @@ export default function AdminStockScreen() {
       setDescription('');
       setPrice('');
       setStockLimit('50');
+      setCategory('Especiais');
       Alert.alert('Produto cadastrado!', 'Novo item já está disponível no cardápio.');
-      loadData();
+      await Promise.all([loadData(), refreshEvent()]);
     } catch (err) {
       Alert.alert('Erro ao cadastrar', err.message);
     }
@@ -206,6 +225,29 @@ export default function AdminStockScreen() {
         >
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>Novo produto no cardápio</Text>
+
+            <Text style={styles.inputLabel}>Categoria</Text>
+            <View style={styles.categoryRow}>
+              {PRODUCT_CATEGORIES.map((cat) => {
+                const active = category === cat.label;
+                return (
+                  <TouchableOpacity
+                    key={cat.label}
+                    style={[styles.categoryPill, active && styles.categoryPillActive]}
+                    onPress={() => setCategory(cat.label)}
+                  >
+                    <Text
+                      style={[
+                        styles.categoryPillText,
+                        active && styles.categoryPillTextActive,
+                      ]}
+                    >
+                      {cat.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
 
             <Text style={styles.inputLabel}>Nome do item</Text>
             <TextInput
@@ -371,6 +413,30 @@ const styles = StyleSheet.create({
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 20 },
   modalCard: { backgroundColor: COLORS.branco, borderRadius: 18, padding: 18 },
   modalTitle: { fontSize: 18, fontFamily: FONTS.headingExtraBold, color: COLORS.preto, marginBottom: 10 },
+  categoryRow: { flexDirection: 'row', gap: 8, marginBottom: 4 },
+  categoryPill: {
+    flex: 1,
+    paddingVertical: 8,
+    borderRadius: 10,
+    backgroundColor: COLORS.creme,
+    borderWidth: 1,
+    borderColor: '#EADBC0',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  categoryPillActive: {
+    backgroundColor: COLORS.mediterraneo,
+    borderColor: COLORS.mediterraneo,
+  },
+  categoryPillText: {
+    fontSize: 11,
+    lineHeight: 13,
+    fontFamily: FONTS.bodyBold,
+    color: COLORS.preto,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+  },
+  categoryPillTextActive: { color: COLORS.branco },
   inputLabel: { fontSize: 11, fontFamily: FONTS.bodySemiBold, color: COLORS.cinzaTexto, marginTop: 8, marginBottom: 4 },
   input: {
     backgroundColor: COLORS.creme,

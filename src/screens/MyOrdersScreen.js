@@ -8,10 +8,12 @@ import {
   TouchableOpacity,
   Alert,
   RefreshControl,
+  Linking,
 } from 'react-native';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/fonts';
+import { useEvent } from '../context/EventContext';
 import PaidOrderTicketCard from '../components/PaidOrderTicketCard';
 import PendingOrderCard from '../components/PendingOrderCard';
 
@@ -21,6 +23,7 @@ export default function MyOrdersScreen({
   refreshing = false,
   onRefresh,
 }) {
+  const { formattedDate, supportWhatsapp } = useEvent();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
 
@@ -42,6 +45,21 @@ export default function MyOrdersScreen({
     return matchesStatus && matchesSearch;
   });
 
+  const handleOpenSupport = () => {
+    const digits = (supportWhatsapp || '').replace(/\D/g, '');
+    if (digits.length >= 10) {
+      const fullNumber = digits.startsWith('55') ? digits : `55${digits}`;
+      const url = `https://wa.me/${fullNumber}?text=${encodeURIComponent(
+        'Olá! Preciso de ajuda com meu pedido no Paelito ABADEUS.'
+      )}`;
+      Linking.openURL(url).catch(() =>
+        Alert.alert('Suporte ABADEUS', `WhatsApp do evento: ${supportWhatsapp}`)
+      );
+      return;
+    }
+    Alert.alert('Suporte ABADEUS', 'Entre em contato com a equipe de voluntários da ABADEUS.');
+  };
+
   return (
     <ScrollView
       style={styles.container}
@@ -55,7 +73,9 @@ export default function MyOrdersScreen({
     >
       <Text style={styles.pageTitle}>Meus ingressos e pedidos</Text>
       <Text style={styles.pageSubtitle}>
-        Apresente o QR Code no drive-thru ou salão no dia 28 de novembro
+        {formattedDate
+          ? `Apresente o QR Code no drive-thru ou salão em ${formattedDate}`
+          : 'Apresente o QR Code no drive-thru ou salão no dia do evento'}
       </Text>
 
       <View style={styles.searchRow}>
@@ -128,12 +148,7 @@ export default function MyOrdersScreen({
         <Text style={styles.helpDesc}>
           Puxe a tela para baixo para sincronizar ou fale com nossa equipe de voluntários da ABADEUS
         </Text>
-        <TouchableOpacity
-          style={styles.helpBtn}
-          onPress={() =>
-            Alert.alert('Suporte ABADEUS', 'WhatsApp do evento: (48) 99123-4567')
-          }
-        >
+        <TouchableOpacity style={styles.helpBtn} onPress={handleOpenSupport}>
           <Ionicons name="logo-whatsapp" size={16} color={COLORS.mediterraneo} />
           <Text style={styles.helpBtnText}>Falar com atendimento</Text>
         </TouchableOpacity>

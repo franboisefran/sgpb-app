@@ -149,7 +149,6 @@ export default function CampaignHero({ onOrderPress }) {
       </View>
 
       <View style={styles.infoCard}>
-        <View style={styles.infoCard}>
         <View style={[styles.infoIconBox, { backgroundColor: '#FDE8E6' }]}>
           <Feather color={COLORS.tomate} name="map-pin" size={18} />
         </View>

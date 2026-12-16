@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/fonts';
+import { useEvent } from '../context/EventContext';
 import TopBar from '../components/TopBar';
 import CampaignHero from '../components/CampaignHero';
 import ProductCard from '../components/ProductCard';
@@ -21,14 +22,21 @@ import MyOrdersScreen from './MyOrdersScreen';
 import EventInfoScreen from './EventInfoScreen';
 import { api } from '../services/api';
 
-const INITIAL_PRODUCTS = [
+const LOCAL_IMAGES = {
+  seafood: require('../../assets/images/paella-marinera.png'),
+  meat: require('../../assets/images/paella-valenciana.png'),
+  veggie: require('../../assets/images/paella-vegetariana.png'),
+  fallback: require('../../assets/images/paella-solidaria.png'),
+};
+
+const INITIAL_HIGHLIGHTS = [
   {
     id: 1,
     category: 'Paellas',
     name: 'Paella de frutos do mar (individual)',
     price: 50.0,
     description: 'Camarão, lula e mexilhão (450g)',
-    image: require('../../assets/images/paella-marinera.png'),
+    image: LOCAL_IMAGES.seafood,
     topLeftBadge: { text: 'Individual (450g)', bg: COLORS.acafrao, color: COLORS.preto },
     topRightBadge: { text: 'Serve 1 pessoa', bg: COLORS.branco, color: COLORS.preto },
     footerInfo: 'Embalagem térmica inclusa',
@@ -40,7 +48,7 @@ const INITIAL_PRODUCTS = [
     name: 'Paella de carnes (4 pessoas)',
     price: 160.0,
     description: 'Frango, lombo suíno e linguiça (1,8kg)',
-    image: require('../../assets/images/paella-valenciana.png'),
+    image: LOCAL_IMAGES.meat,
     topLeftBadge: { text: '☆ Mais pedido', bg: COLORS.tomate, color: COLORS.branco },
     bottomRightBadge: { text: 'Serve 4 pessoas (1,8kg)', bg: COLORS.branco, color: COLORS.preto },
     footerInfo: 'Economia de R$ 20',
@@ -52,7 +60,7 @@ const INITIAL_PRODUCTS = [
     name: 'Paella veggie (individual)',
     price: 40.0,
     description: 'Cogumelos frescos, alcachofras e pimentões (450g)',
-    image: require('../../assets/images/paella-vegetariana.png'),
+    image: LOCAL_IMAGES.veggie,
     topLeftBadge: { text: 'Opção veggie', bg: '#E8F5E9', color: '#2E7D32' },
     topRightBadge: { text: 'Serve 1 pessoa', bg: COLORS.branco, color: COLORS.preto },
     footerInfo: 'Embalagem térmica inclusa',
@@ -94,9 +102,8 @@ const INITIAL_PRODUCTS = [
   },
 ];
 
-const FILTERS = ['Todos', 'Paellas', 'Combos', 'Bebidas'];
-
 export default function BuyerScreen({ user, onLogout }) {
+  const { eventId, refreshEvent } = useEvent();
   const [selectedFilter, setSelectedFilter] = useState('Todos');
   const [activeTab, setActiveTab] = useState('HOME');
   const [quantities, setQuantities] = useState({});
@@ -108,7 +115,7 @@ export default function BuyerScreen({ user, onLogout }) {
   const loadBuyerData = useCallback(async () => {
     try {
       const [prods, userOrders] = await Promise.all([
-        api.listProducts(1),
+        api.listProducts(eventId),
         user?.id ? api.listOrders(user.id) : Promise.resolve([]),
       ]);
 
@@ -135,7 +142,7 @@ export default function BuyerScreen({ user, onLogout }) {
             totalAmount: Number(o.totalAmount),
             donation: Number(o.donationAmount || 0),
             pixCopyPaste: o.pixCopyPaste,
-            customerName: o.user?.name || user?.name || 'Cliente',
+            customerName: o.user?.name || user?.name || '',
             customerPhone: o.user?.phone || user?.phone || '',
             createdAt: o.createdAt
               ? new Date(o.createdAt).toLocaleTimeString('pt-BR', {
@@ -150,9 +157,9 @@ export default function BuyerScreen({ user, onLogout }) {
 
       setOrders(enrichedOrders.reverse());
     } catch {
-      // Mantém visualização local se o servidor estiver temporariamente inacessível
+      // Mantém visualização atual se o servidor estiver temporariamente inacessível
     }
-  }, [user]);
+  }, [eventId, user]);
 
   useEffect(() => {
     loadBuyerData();
@@ -160,7 +167,7 @@ export default function BuyerScreen({ user, onLogout }) {
 
   const handleRefresh = async () => {
     setRefreshing(true);
-    await loadBuyerData();
+    await Promise.all([loadBuyerData(), refreshEvent()]);
     setRefreshing(false);
   };
 
@@ -169,8 +176,9 @@ export default function BuyerScreen({ user, onLogout }) {
   const handleChangeTab = (tab) => {
     setScrollToSummaryTrigger(0);
     setActiveTab(tab);
-    if (tab === 'ORDERS' || tab === 'MENU') {
+    if (tab === 'ORDERS' || tab === 'MENU' || tab === 'HOME') {
       loadBuyerData();
+      refreshEvent();
     }
   };
 
@@ -202,21 +210,59 @@ export default function BuyerScreen({ user, onLogout }) {
         'Pagamento confirmado!',
         'Seu QR Code de retirada já foi liberado na aba "Pedidos"'
       );
-      loadBuyerData();
+      await Promise.all([loadBuyerData(), refreshEvent()]);
     } catch (err) {
       Alert.alert('Erro ao confirmar pagamento', err.message);
     }
   };
 
-  const mergedHighlightProducts = INITIAL_PRODUCTS.map((p) => {
-    const fromApi = apiProducts.find((ap) => ap.id === p.id);
-    return fromApi ? { ...p, price: Number(fromApi.price) } : p;
-  });
+  const highlightProducts = useMemo(() => {
+    const syncedBase = INITIAL_HIGHLIGHTS.map((p) => {
+      const fromApi = apiProducts.find((ap) => Number(ap.id) === p.id);
+      if (!fromApi) return p;
+      return {
+        ...p,
+        name: fromApi.name || p.name,
+        description: fromApi.description || p.description,
+        price: Number(fromApi.price),
+        category: fromApi.category || p.category,
+        image: fromApi.imageUrl || p.image,
+        isActive: fromApi.isActive !== false,
+        stockLimit: fromApi.stockLimit ?? 100,
+      };
+    }).filter((p) => p.isActive !== false);
+
+    const extraFromApi = apiProducts
+      .filter((ap) => ap.groupKey === 'extra' && ap.isActive !== false)
+      .map((ap) => ({
+        id: Number(ap.id),
+        category: ap.category || 'Especiais',
+        name: ap.name,
+        price: Number(ap.price),
+        description: ap.description || 'Item oficial Paelito ABADEUS',
+        image: ap.imageUrl || LOCAL_IMAGES[ap.groupKey] || LOCAL_IMAGES.fallback,
+        topLeftBadge: {
+          text: ap.badgeText || 'Especial do evento',
+          bg: COLORS.acafrao,
+          color: COLORS.preto,
+        },
+        footerInfo: `Restam ${ap.stockLimit ?? 0} un`,
+        footerIcon: 'sparkles-outline',
+      }));
+
+    return [...syncedBase, ...extraFromApi];
+  }, [apiProducts]);
+
+  const filters = useMemo(() => {
+    const base = ['Todos', 'Paellas', 'Combos', 'Bebidas'];
+    const hasExtras = highlightProducts.some((p) => !base.includes(p.category));
+    return hasExtras ? [...base, 'Especiais'] : base;
+  }, [highlightProducts]);
 
   const filteredProducts =
     selectedFilter === 'Todos'
-      ? mergedHighlightProducts
-      : mergedHighlightProducts.filter((p) => p.category === selectedFilter);
+      ? highlightProducts
+      : highlightProducts.filter((p) => p.category === selectedFilter);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -266,7 +312,7 @@ export default function BuyerScreen({ user, onLogout }) {
             style={styles.filtersScroll}
             contentContainerStyle={{ paddingRight: 16 }}
           >
-            {FILTERS.map((filter) => {
+            {filters.map((filter) => {
               const active = selectedFilter === filter;
               return (
                 <TouchableOpacity
