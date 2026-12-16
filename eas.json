@@ -14,11 +14,14 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://SUA-URL-AQUI/api"
+        "EXPO_PUBLIC_API_URL": "https://sgpb-api.onrender.com/api"
       }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://sgpb-api.onrender.com/api"
+      }
     }
   },
   "submit": {
