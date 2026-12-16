@@ -1,29 +1,55 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert, Image } from 'react-native';
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Alert,
+  Image,
+  Share,
+  ActivityIndicator,
+} from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/fonts';
+import { api } from '../services/api';
 
 const LOGO_HORIZONTAL = require('../../assets/images/logo-horizontal.png');
 
 export default function AdminTopBar({ user, onLogout }) {
+  const [exporting, setExporting] = useState(false);
   const firstName = user?.name ? user.name.trim().split(/\s+/)[0] : 'Coordenação';
+
+  const handleExportReport = async () => {
+    setExporting(true);
+    try {
+      const report = await api.getAdminReport();
+      await Share.share({
+        title: 'Relatório Paelito ABADEUS',
+        message: report.reportText,
+      });
+    } catch (err) {
+      Alert.alert('Erro ao gerar relatório', err.message);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   return (
     <View style={styles.container}>
       {/* Linha Superior: Logo Paelito + Sair */}
       <View style={styles.topRow}>
-        <Image source={LOGO_HORIZONTAL} style={styles.brandLogo} resizeMode="contain" />
+        <Image resizeMode="contain" source={LOGO_HORIZONTAL} style={styles.brandLogo} />
 
-        <TouchableOpacity style={styles.logoutBtn} onPress={onLogout}>
-          <Feather name="log-out" size={16} color={COLORS.preto} />
+        <TouchableOpacity onPress={onLogout} style={styles.logoutBtn}>
+          <Feather color={COLORS.preto} name="log-out" size={16} />
         </TouchableOpacity>
       </View>
 
       {/* Linha de Saudação + Botão Relatório */}
       <View style={styles.greetingRow}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.greetingTitle} numberOfLines={1}>
+        <View style={styles.greetingContent}>
+          <Text numberOfLines={1} style={styles.greetingTitle}>
             Olá, {firstName}
           </Text>
           <View style={styles.activeOpWrap}>
@@ -33,12 +59,15 @@ export default function AdminTopBar({ user, onLogout }) {
         </View>
 
         <TouchableOpacity
-          style={styles.reportBtn}
-          onPress={() =>
-            Alert.alert('Relatório geral', 'Exportando prestação de contas parcial em PDF...')
-          }
+          disabled={exporting}
+          onPress={handleExportReport}
+          style={[styles.reportBtn, exporting && styles.reportBtnDisabled]}
         >
-          <Feather name="file-text" size={14} color={COLORS.mediterraneo} />
+          {exporting ? (
+            <ActivityIndicator color={COLORS.mediterraneo} size="small" />
+          ) : (
+            <Feather color={COLORS.mediterraneo} name="file-text" size={14} />
+          )}
           <Text style={styles.reportBtnText}>Relatório</Text>
         </TouchableOpacity>
       </View>
@@ -81,6 +110,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
+  greetingContent: {
+    flex: 1,
+  },
   greetingTitle: {
     fontSize: 20,
     fontFamily: FONTS.headingExtraBold,
@@ -118,6 +150,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#D0E2E8',
     gap: 6,
+  },
+  reportBtnDisabled: {
+    opacity: 0.7,
   },
   reportBtnText: {
     fontSize: 11,

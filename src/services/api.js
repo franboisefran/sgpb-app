@@ -64,6 +64,10 @@ export const api = {
     }),
 
   // Eventos, Produtos e Lotes
+  getActiveEvent: () => request('/events/active'),
+
+  getEventProgress: (eventId = 1) => request(`/events/${eventId}/progress`),
+
   listEvents: () => request('/events'),
 
   updateEvent: (eventId, payload) =>
@@ -135,6 +139,8 @@ export const api = {
     }),
 
   getDashboard: () => request('/orders/dashboard'),
+
+  getAdminReport: () => request('/orders/report'),
 
   // Retiradas e Sincronização Offline
   getOfflineSyncData: () => request('/pickups/sync-data'),

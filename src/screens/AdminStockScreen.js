@@ -8,6 +8,8 @@ import {
   Alert,
   Modal,
   TextInput,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { Ionicons, Feather } from '@expo/vector-icons';
 import { COLORS } from '../theme/colors';
@@ -43,6 +45,8 @@ export default function AdminStockScreen() {
   }, [loadData]);
 
   const totalStock = products.reduce((sum, p) => sum + Number(p.stockLimit || 0), 0);
+  const activeBatchName =
+    batches.length > 0 ? batches[batches.length - 1].name : 'Nenhum lote ativo';
 
   const handleToggleProduct = async (productId) => {
     try {
@@ -70,16 +74,30 @@ export default function AdminStockScreen() {
   };
 
   const handleCreateProduct = async () => {
+    const parsedPrice = Number(price.replace(',', '.'));
+    const parsedStock = parseInt(stockLimit, 10);
+
     if (!name.trim() || !price.trim()) {
       Alert.alert('Campos obrigatórios', 'Informe nome e preço do produto.');
       return;
     }
+
+    if (Number.isNaN(parsedPrice) || parsedPrice <= 0) {
+      Alert.alert('Preço inválido', 'Informe um preço válido maior que zero.');
+      return;
+    }
+
+    if (Number.isNaN(parsedStock) || parsedStock < 0) {
+      Alert.alert('Estoque inválido', 'Informe uma quantidade de estoque válida.');
+      return;
+    }
+
     try {
       await api.createProduct(1, {
         name: name.trim(),
         description: description.trim() || 'Item oficial Paelito ABADEUS',
-        price: Number(price.replace(',', '.')),
-        stockLimit: Number(stockLimit) || 50,
+        price: parsedPrice,
+        stockLimit: parsedStock,
         isActive: true,
       });
       setModalVisible(false);
@@ -101,7 +119,7 @@ export default function AdminStockScreen() {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.headerRow}>
-        <View>
+        <View style={{ flex: 1, marginRight: 8 }}>
           <Text style={styles.pageTitle}>Estoque e lotes</Text>
           <Text style={styles.kitchenActiveText}>
             {products.length} itens cadastrados • {batches.length} lote(s)
@@ -118,9 +136,7 @@ export default function AdminStockScreen() {
       <View style={styles.capacityCard}>
         <Text style={styles.capacityOverline}>Estoque disponível somado</Text>
         <Text style={styles.capacityBigText}>{totalStock} un disponíveis</Text>
-        <Text style={styles.capacitySubText}>
-          Lote ativo: {batches[batches.length - 1]?.name || '1º Lote Solidário'}
-        </Text>
+        <Text style={styles.capacitySubText}>Lote ativo: {activeBatchName}</Text>
       </View>
 
       {/* Ações rápidas */}
@@ -139,46 +155,55 @@ export default function AdminStockScreen() {
       {/* Lista de produtos reais */}
       <Text style={styles.sectionTitle}>Produtos no cardápio</Text>
       <View style={styles.productStockList}>
-        {products.map((prod) => {
-          const active = prod.isActive !== false;
-          return (
-            <View key={prod.id} style={styles.prodStockCard}>
-              <View style={styles.prodTopRow}>
-                <Text style={styles.prodName}>{prod.name}</Text>
-                <TouchableOpacity
-                  style={[
-                    styles.prodTag,
-                    { backgroundColor: active ? '#E8F5E9' : '#FDE8E6' },
-                  ]}
-                  onPress={() => handleToggleProduct(prod.id)}
-                >
-                  <Text
+        {products.length === 0 ? (
+          <View style={styles.emptyBox}>
+            <Text style={styles.emptyText}>Nenhum produto cadastrado ainda.</Text>
+          </View>
+        ) : (
+          products.map((prod) => {
+            const active = prod.isActive !== false;
+            return (
+              <View key={prod.id} style={styles.prodStockCard}>
+                <View style={styles.prodTopRow}>
+                  <Text style={styles.prodName}>{prod.name}</Text>
+                  <TouchableOpacity
                     style={[
-                      styles.prodTagText,
-                      { color: active ? '#2E7D32' : COLORS.tomate },
+                      styles.prodTag,
+                      { backgroundColor: active ? '#E8F5E9' : '#FDE8E6' },
                     ]}
+                    onPress={() => handleToggleProduct(prod.id)}
                   >
-                    {active ? 'Ativo (pausar)' : 'Pausado (ativar)'}
-                  </Text>
-                </TouchableOpacity>
-              </View>
+                    <Text
+                      style={[
+                        styles.prodTagText,
+                        { color: active ? '#2E7D32' : COLORS.tomate },
+                      ]}
+                    >
+                      {active ? 'Ativo (pausar)' : 'Pausado (ativar)'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
 
-              <View style={styles.prodBottomRow}>
-                <Text style={styles.prodMetricsLine}>
-                  Preço: R$ {Number(prod.price).toFixed(2).replace('.', ',')}
-                </Text>
-                <Text style={styles.prodRemainingText}>
-                  Restam {prod.stockLimit} un
-                </Text>
+                <View style={styles.prodBottomRow}>
+                  <Text style={styles.prodMetricsLine}>
+                    Preço: R$ {Number(prod.price).toFixed(2).replace('.', ',')}
+                  </Text>
+                  <Text style={styles.prodRemainingText}>
+                    Restam {prod.stockLimit} un
+                  </Text>
+                </View>
               </View>
-            </View>
-          );
-        })}
+            );
+          })
+        )}
       </View>
 
       {/* Modal novo produto */}
       <Modal visible={modalVisible} transparent animationType="slide">
-        <View style={styles.modalBackdrop}>
+        <KeyboardAvoidingView
+          style={styles.modalBackdrop}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>Novo produto no cardápio</Text>
 
@@ -186,6 +211,7 @@ export default function AdminStockScreen() {
             <TextInput
               style={styles.input}
               placeholder="Ex: Churros solidário (4 un)"
+              placeholderTextColor={COLORS.cinzaTexto}
               value={name}
               onChangeText={setName}
             />
@@ -194,6 +220,7 @@ export default function AdminStockScreen() {
             <TextInput
               style={styles.input}
               placeholder="Detalhes do item"
+              placeholderTextColor={COLORS.cinzaTexto}
               value={description}
               onChangeText={setDescription}
             />
@@ -203,7 +230,8 @@ export default function AdminStockScreen() {
                 <Text style={styles.inputLabel}>Preço (R$)</Text>
                 <TextInput
                   style={styles.input}
-                  placeholder="25.00"
+                  placeholder="25,00"
+                  placeholderTextColor={COLORS.cinzaTexto}
                   keyboardType="decimal-pad"
                   value={price}
                   onChangeText={setPrice}
@@ -214,6 +242,7 @@ export default function AdminStockScreen() {
                 <TextInput
                   style={styles.input}
                   placeholder="50"
+                  placeholderTextColor={COLORS.cinzaTexto}
                   keyboardType="number-pad"
                   value={stockLimit}
                   onChangeText={setStockLimit}
@@ -233,7 +262,7 @@ export default function AdminStockScreen() {
               </TouchableOpacity>
             </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </ScrollView>
   );
@@ -248,6 +277,7 @@ const styles = StyleSheet.create({
   refreshBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: COLORS.branco,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -256,7 +286,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#EADBC0',
   },
-  refreshBtnText: { fontSize: 11, fontFamily: FONTS.bodyBold, color: COLORS.preto },
+  refreshBtnText: {
+    fontSize: 11,
+    lineHeight: 13,
+    fontFamily: FONTS.bodyBold,
+    color: COLORS.preto,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+  },
   capacityCard: { backgroundColor: COLORS.preto, borderRadius: 18, padding: 16, marginBottom: 12 },
   capacityOverline: { fontSize: 10, fontFamily: FONTS.bodyBold, color: '#D0D7DE' },
   capacityBigText: { fontSize: 26, fontFamily: FONTS.headingExtraBold, color: COLORS.branco, marginVertical: 4 },
@@ -274,7 +311,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#EADBC0',
   },
-  pauseSalesText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: COLORS.preto },
+  pauseSalesText: {
+    fontSize: 12,
+    lineHeight: 14,
+    fontFamily: FONTS.bodyBold,
+    color: COLORS.preto,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+  },
   newItemBtn: {
     flex: 1,
     flexDirection: 'row',
@@ -285,14 +329,42 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     gap: 6,
   },
-  newItemText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: COLORS.branco },
+  newItemText: {
+    fontSize: 12,
+    lineHeight: 14,
+    fontFamily: FONTS.bodyBold,
+    color: COLORS.branco,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+  },
   sectionTitle: { fontSize: 18, fontFamily: FONTS.headingExtraBold, color: COLORS.preto, marginBottom: 10 },
   productStockList: { gap: 10 },
+  emptyBox: {
+    backgroundColor: COLORS.branco,
+    borderRadius: 14,
+    padding: 18,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#EADBC0',
+  },
+  emptyText: { fontSize: 12, fontFamily: FONTS.bodyRegular, color: COLORS.cinzaTexto },
   prodStockCard: { backgroundColor: COLORS.branco, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: '#EADBC0' },
   prodTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
   prodName: { fontSize: 13, fontFamily: FONTS.bodyBold, color: COLORS.preto, flex: 1, marginRight: 8 },
-  prodTag: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
-  prodTagText: { fontSize: 10, fontFamily: FONTS.bodyBold },
+  prodTag: {
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  prodTagText: {
+    fontSize: 10,
+    lineHeight: 12,
+    fontFamily: FONTS.bodyBold,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+  },
   prodBottomRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   prodMetricsLine: { fontSize: 12, color: COLORS.cinzaTexto, fontFamily: FONTS.bodySemiBold },
   prodRemainingText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: COLORS.tomate },
@@ -309,10 +381,39 @@ const styles = StyleSheet.create({
     borderColor: '#EADBC0',
     fontFamily: FONTS.bodySemiBold,
     fontSize: 13,
+    color: COLORS.preto,
   },
   modalActions: { flexDirection: 'row', gap: 10, marginTop: 16 },
-  modalCancelBtn: { flex: 1, paddingVertical: 12, borderRadius: 12, backgroundColor: COLORS.creme, alignItems: 'center' },
-  modalCancelText: { fontFamily: FONTS.bodyBold, color: COLORS.preto, fontSize: 12 },
-  modalConfirmBtn: { flex: 1, paddingVertical: 12, borderRadius: 12, backgroundColor: COLORS.tomate, alignItems: 'center' },
-  modalConfirmText: { fontFamily: FONTS.bodyBold, color: COLORS.branco, fontSize: 12 },
+  modalCancelBtn: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 12,
+    backgroundColor: COLORS.creme,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalCancelText: {
+    fontFamily: FONTS.bodyBold,
+    color: COLORS.preto,
+    fontSize: 12,
+    lineHeight: 14,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+  },
+  modalConfirmBtn: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 12,
+    backgroundColor: COLORS.tomate,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalConfirmText: {
+    fontFamily: FONTS.bodyBold,
+    color: COLORS.branco,
+    fontSize: 12,
+    lineHeight: 14,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+  },
 });

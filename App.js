@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { initLocalDatabase } from './src/db';
+import { EventProvider } from './src/context/EventContext';
 import SplashScreen from './src/screens/SplashScreen';
 import AuthScreen from './src/screens/AuthScreen';
 import BuyerScreen from './src/screens/BuyerScreen';
@@ -85,16 +86,18 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      {screen === 'SPLASH' && <SplashScreen />}
-      {screen === 'AUTH' && <AuthScreen onLoginSuccess={handleLoginSuccess} />}
-      {screen === 'ADMIN' && <AdminScreen user={currentUser} onLogout={handleLogout} />}
-      {screen === 'VOLUNTEER' && <AdminScreen user={currentUser} onLogout={handleLogout} />}
-      {screen === 'PARTNER' && <AdminScreen user={currentUser} onLogout={handleLogout} />}
-      {screen !== 'SPLASH' &&
-        screen !== 'AUTH' &&
-        screen !== 'ADMIN' &&
-        screen !== 'VOLUNTEER' &&
-        screen !== 'PARTNER' && <BuyerScreen user={currentUser} onLogout={handleLogout} />}
+      <EventProvider>
+        {screen === 'SPLASH' && <SplashScreen />}
+        {screen === 'AUTH' && <AuthScreen onLoginSuccess={handleLoginSuccess} />}
+        {screen === 'ADMIN' && <AdminScreen user={currentUser} onLogout={handleLogout} />}
+        {screen === 'VOLUNTEER' && <AdminScreen user={currentUser} onLogout={handleLogout} />}
+        {screen === 'PARTNER' && <AdminScreen user={currentUser} onLogout={handleLogout} />}
+        {screen !== 'SPLASH' &&
+          screen !== 'AUTH' &&
+          screen !== 'ADMIN' &&
+          screen !== 'VOLUNTEER' &&
+          screen !== 'PARTNER' && <BuyerScreen user={currentUser} onLogout={handleLogout} />}
+      </EventProvider>
     </SafeAreaProvider>
   );
 }

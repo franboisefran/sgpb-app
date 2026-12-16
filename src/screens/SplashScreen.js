@@ -25,7 +25,7 @@ export default function SplashScreen() {
   const [msgIndex, setMsgIndex] = useState(0);
 
   const logoOpacity = useRef(new Animated.Value(0)).current;
-  const logoScale = useRef(new Animated.Value(0.65)).current;
+  const logoScale = useRef(new Animated.Value(0.6)).current;
   const contentOpacity = useRef(new Animated.Value(0)).current;
   const contentTranslateY = useRef(new Animated.Value(16)).current;
   const mascotFloat = useRef(new Animated.Value(0)).current;
@@ -34,7 +34,7 @@ export default function SplashScreen() {
     const entrance = Animated.parallel([
       Animated.timing(logoOpacity, {
         toValue: 1,
-        duration: 500,
+        duration: 480,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
@@ -45,17 +45,17 @@ export default function SplashScreen() {
         useNativeDriver: true,
       }),
       Animated.sequence([
-        Animated.delay(220),
+        Animated.delay(200),
         Animated.parallel([
           Animated.timing(contentOpacity, {
             toValue: 1,
-            duration: 500,
+            duration: 480,
             easing: Easing.out(Easing.cubic),
             useNativeDriver: true,
           }),
           Animated.timing(contentTranslateY, {
             toValue: 0,
-            duration: 500,
+            duration: 480,
             easing: Easing.out(Easing.cubic),
             useNativeDriver: true,
           }),
@@ -66,14 +66,14 @@ export default function SplashScreen() {
     const floatLoop = Animated.loop(
       Animated.sequence([
         Animated.timing(mascotFloat, {
-          toValue: -6,
-          duration: 850,
+          toValue: -5,
+          duration: 800,
           easing: Easing.inOut(Easing.sin),
           useNativeDriver: true,
         }),
         Animated.timing(mascotFloat, {
           toValue: 0,
-          duration: 850,
+          duration: 800,
           easing: Easing.inOut(Easing.sin),
           useNativeDriver: true,
         }),
@@ -100,19 +100,22 @@ export default function SplashScreen() {
       <StatusBar barStyle="light-content" backgroundColor={COLORS.tomate} />
 
       <View style={styles.centerContent}>
-        {/* Mascote maior e sem círculo */}
+        {/* Círculo creme sem borda */}
         <Animated.View
           style={[
-            styles.mascotWrapper,
+            styles.logoCircle,
             {
               opacity: logoOpacity,
-              transform: [{ scale: logoScale }, { translateY: mascotFloat }],
+              transform: [{ scale: logoScale }],
             },
           ]}
         >
           <Animated.Image
             source={MASCOTE_IMG}
-            style={styles.mascotImg}
+            style={[
+              styles.mascotImg,
+              { transform: [{ translateY: mascotFloat }] },
+            ]}
             resizeMode="contain"
           />
         </Animated.View>
@@ -164,14 +167,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  mascotWrapper: {
+  logoCircle: {
+    width: 136,
+    height: 136,
+    borderRadius: 68,
+    backgroundColor: COLORS.creme,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 14,
+    marginBottom: 18,
+    elevation: 5,
   },
   mascotImg: {
-    width: 168,
-    height: 168,
+    width: 106,
+    height: 106,
   },
   textBlock: {
     alignItems: 'center',

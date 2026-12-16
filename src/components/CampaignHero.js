@@ -3,22 +3,41 @@ import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { Ionicons, Feather } from '@expo/vector-icons';
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/fonts';
+import { useEvent } from '../context/EventContext';
 
 export default function CampaignHero({ onOrderPress }) {
+  const {
+    activeEvent,
+    eventProgress,
+    formattedDate,
+    pickupWindow,
+    locationTitle,
+    locationAddress,
+  } = useEvent();
+
+  const startingPrice = Number(eventProgress?.startingPrice || 0);
+  const hasProgress =
+    eventProgress && Number(eventProgress.salesGoal) > 0;
+  const progressPercent = hasProgress
+    ? Math.min(100, Math.max(0, Number(eventProgress.progressPercent || 0)))
+    : 0;
+  const remainingUnits = hasProgress ? Number(eventProgress.remainingUnits || 0) : 0;
+  const salesGoalFormatted = hasProgress
+    ? Number(eventProgress.salesGoal).toLocaleString('pt-BR')
+    : '1.200';
+
   return (
     <View>
       <Text style={styles.heroTitle}>Sabor que transforma</Text>
       <Text style={styles.heroSubtitle}>
-        Paella feita para compartilhar - mais que uma paella, uma boa causa para aquecer corações!
+        {activeEvent?.description ||
+          'Paella feita para compartilhar - mais que uma paella, uma boa causa para aquecer corações!'}
       </Text>
 
       {/* Card principal com foto */}
       <View style={styles.heroCard}>
         <View style={styles.heroImageWrapper}>
-          <Image
-            source={require('../../assets/images/paella-solidaria.png')}
-            style={styles.heroImage}
-          />
+          <Image source={require('../../assets/images/paella-solidaria.png')} style={styles.heroImage} />
           <View style={styles.heroOverlay} />
           <View style={styles.heroImageTextWrap}>
             <Text style={styles.heroRecipeTag}>Receita tradicional</Text>
@@ -32,26 +51,32 @@ export default function CampaignHero({ onOrderPress }) {
 
         <View style={styles.heroCardFooter}>
           <View>
-            <Text style={styles.startingAtLabel}>Porções a partir de</Text>
-            <Text style={styles.startingAtPrice}>R$ 40,00</Text>
+            <Text style={styles.startingAtLabel}>
+              {startingPrice > 0 ? 'Porções a partir de' : 'Cardápio solidário'}
+            </Text>
+            <Text style={styles.startingAtPrice}>
+              {startingPrice > 0
+                ? `R$ ${startingPrice.toFixed(2).replace('.', ',')}`
+                : 'Ver opções'}
+            </Text>
           </View>
-          <TouchableOpacity style={styles.heroCtaButton} onPress={onOrderPress}>
+          <TouchableOpacity onPress={onOrderPress} style={styles.heroCtaButton}>
             <Text style={styles.heroCtaText}>Fazer pedido</Text>
-            <Feather name="arrow-right" size={16} color={COLORS.branco} />
+            <Feather color={COLORS.branco} name="arrow-right" size={16} />
           </TouchableOpacity>
         </View>
       </View>
 
-      {/* Bloco */}
+      {/* Bloco causa */}
       <View style={styles.causeCard}>
         <View style={styles.causeTopRow}>
           <View style={styles.causeIconCircle}>
-            <Ionicons name="heart" size={20} color="#7A4F08" />
+            <Ionicons color="#7A4F08" name="heart" size={20} />
           </View>
           <View style={{ flex: 1 }}>
             <View style={styles.causeTitleRow}>
               <Text style={styles.causeTitle}>Causa com propósito real</Text>
-              <Ionicons name="checkmark-circle" size={16} color={COLORS.mediterraneo} />
+              <Ionicons color={COLORS.mediterraneo} name="checkmark-circle" size={16} />
             </View>
             <Text style={styles.causeDescription}>
               Cada bilhete garante oficinas gratuitas de música, tecnologia e panificação para
@@ -70,28 +95,34 @@ export default function CampaignHero({ onOrderPress }) {
             <Text style={styles.metricLabel}>Famílias</Text>
           </View>
           <View style={styles.metricBox}>
-            <Text style={[styles.metricValue, { color: COLORS.preto }]}>1.200</Text>
-            <Text style={styles.metricLabel}>Refeições</Text>
+            <Text style={[styles.metricValue, { color: COLORS.preto }]}>{salesGoalFormatted}</Text>
+            <Text style={styles.metricLabel}>Meta porções</Text>
           </View>
         </View>
 
-        <View style={styles.goalHeaderRow}>
-          <View style={styles.goalLabelWrap}>
-            <Ionicons name="flame" size={14} color={COLORS.tomate} />
-            <Text style={styles.goalLabel}>Meta de vendas da campanha</Text>
-          </View>
-          <Text style={styles.goalPercent}>78% alcançada</Text>
-        </View>
-        <View style={styles.progressBarBg}>
-          <View style={[styles.progressBarFill, { width: '78%' }]} />
-        </View>
-        <Text style={styles.goalRemainingText}>Restam 264 porções disponíveis</Text>
+        {hasProgress && (
+          <>
+            <View style={styles.goalHeaderRow}>
+              <View style={styles.goalLabelWrap}>
+                <Ionicons color={COLORS.tomate} name="flame" size={14} />
+                <Text style={styles.goalLabel}>Meta de vendas da campanha</Text>
+              </View>
+              <Text style={styles.goalPercent}>{progressPercent}% alcançada</Text>
+            </View>
+            <View style={styles.progressBarBg}>
+              <View style={[styles.progressBarFill, { width: `${progressPercent}%` }]} />
+            </View>
+            <Text style={styles.goalRemainingText}>
+              Restam {remainingUnits.toLocaleString('pt-BR')} porções disponíveis
+            </Text>
+          </>
+        )}
       </View>
 
       {/* Bloco data e retirada */}
       <View style={styles.sectionHeaderRow}>
         <View style={styles.sectionTitleWithIcon}>
-          <Feather name="calendar" size={18} color={COLORS.mediterraneo} />
+          <Feather color={COLORS.mediterraneo} name="calendar" size={18} />
           <Text style={styles.sectionTitle}>Data e retirada</Text>
         </View>
         <View style={styles.driveThruBadge}>
@@ -101,28 +132,35 @@ export default function CampaignHero({ onOrderPress }) {
 
       <View style={styles.infoCard}>
         <View style={[styles.infoIconBox, { backgroundColor: '#FFF3D1' }]}>
-          <Feather name="calendar" size={18} color="#C88A14" />
+          <Feather color="#C88A14" name="calendar" size={18} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.infoTag}>Quando</Text>
-          <Text style={styles.infoMainText}>Sábado, 28 de novembro de 2026</Text>
-          <View style={styles.infoTimeRow}>
-            <Feather name="clock" size={12} color={COLORS.cinzaTexto} />
-            <Text style={styles.infoSubText}>11h30 às 14h30 (sem filas com agendamento)</Text>
-          </View>
+          <Text style={styles.infoMainText}>
+            {formattedDate || 'Data a confirmar'}
+          </Text>
+          {!!pickupWindow && (
+            <View style={styles.infoTimeRow}>
+              <Feather color={COLORS.cinzaTexto} name="clock" size={12} />
+              <Text style={styles.infoSubText}>{pickupWindow} (sem filas com agendamento)</Text>
+            </View>
+          )}
         </View>
       </View>
 
       <View style={styles.infoCard}>
+        <View style={styles.infoCard}>
         <View style={[styles.infoIconBox, { backgroundColor: '#FDE8E6' }]}>
-          <Feather name="map-pin" size={18} color={COLORS.tomate} />
+          <Feather color={COLORS.tomate} name="map-pin" size={18} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.infoTag}>Onde</Text>
-          <Text style={styles.infoMainText}>ABADEUS • Criciúma/SC</Text>
-          <Text style={styles.infoSubText}>
-            Rua Maria Salete de Oliveira, 422 • Cristo Redentor (acesso rápido com sinalização)
-          </Text>
+          <Text style={styles.infoMainText}>{locationTitle || 'ABADEUS • Criciúma/SC'}</Text>
+          {!!locationAddress && (
+            <Text style={styles.infoSubText}>
+              {locationAddress} (acesso rápido com sinalização)
+            </Text>
+          )}
         </View>
       </View>
     </View>
