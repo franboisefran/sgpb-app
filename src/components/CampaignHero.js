@@ -217,10 +217,9 @@ const styles = StyleSheet.create({
     color: COLORS.branco,
     fontFamily: FONTS.bodyBold,
     fontSize: 13,
-    lineHeight: 17,
+    lineHeight: 15,
     includeFontPadding: false,
     textAlignVertical: 'center',
-    marginTop: 1,
   },
   causeCard: {
     backgroundColor: '#FDF1D6',
@@ -314,10 +313,10 @@ const styles = StyleSheet.create({
   driveThruBadgeText: {
     color: COLORS.branco,
     fontSize: 10,
-    lineHeight: 13,
+    lineHeight: 12,
     fontFamily: FONTS.bodyBold,
     includeFontPadding: false,
-    marginTop: 1,
+    textAlignVertical: 'center',
   },
   infoCard: {
     flexDirection: 'row',

@@ -86,11 +86,10 @@ const styles = StyleSheet.create({
   badgeBottomRight: { bottom: 10, right: 10 },
   badgeText: {
     fontSize: 10,
-    lineHeight: 13,
+    lineHeight: 12,
     fontFamily: FONTS.bodyBold,
     includeFontPadding: false,
     textAlignVertical: 'center',
-    marginTop: 1,
   },
   productBody: { padding: 14 },
   titlePriceRow: {
@@ -124,12 +123,11 @@ const styles = StyleSheet.create({
   perksRow: { flexDirection: 'row', alignItems: 'center', gap: 5, flex: 1, marginRight: 8 },
   perkText: {
     fontSize: 11,
-    lineHeight: 15,
+    lineHeight: 13,
     color: COLORS.cinzaTexto,
     fontFamily: FONTS.bodyMedium,
     includeFontPadding: false,
     textAlignVertical: 'center',
-    marginTop: 1,
   },
   addBtn: {
     backgroundColor: COLORS.tomate,
@@ -142,10 +140,9 @@ const styles = StyleSheet.create({
   addBtnText: {
     color: COLORS.branco,
     fontSize: 12,
-    lineHeight: 16,
+    lineHeight: 14,
     fontFamily: FONTS.bodyBold,
     includeFontPadding: false,
     textAlignVertical: 'center',
-    marginTop: 1,
   },
 });

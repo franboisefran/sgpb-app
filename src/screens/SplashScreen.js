@@ -1,11 +1,10 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ActivityIndicator,
   StatusBar,
-  Image,
   Animated,
   Easing,
 } from 'react-native';
@@ -16,41 +15,47 @@ import { FONTS } from '../theme/fonts';
 
 const MASCOTE_IMG = require('../../assets/images/mascote-paelito.png');
 
+const LOADING_MESSAGES = [
+  'Aquecendo os tachos solidários...',
+  'Separando os temperos e frutos do mar...',
+  'Preparando seu QR Code de retirada...',
+];
+
 export default function SplashScreen() {
+  const [msgIndex, setMsgIndex] = useState(0);
+
   const logoOpacity = useRef(new Animated.Value(0)).current;
-  const logoScale = useRef(new Animated.Value(0.45)).current;
+  const logoScale = useRef(new Animated.Value(0.65)).current;
   const contentOpacity = useRef(new Animated.Value(0)).current;
-  const contentTranslateY = useRef(new Animated.Value(18)).current;
+  const contentTranslateY = useRef(new Animated.Value(16)).current;
   const mascotFloat = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     const entrance = Animated.parallel([
-      // 1. Entrada elástica do círculo + mascote
       Animated.timing(logoOpacity, {
         toValue: 1,
-        duration: 420,
+        duration: 500,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
       Animated.spring(logoScale, {
         toValue: 1,
-        friction: 5,
-        tension: 65,
+        friction: 6,
+        tension: 60,
         useNativeDriver: true,
       }),
-      // 2. Textos e selos entram logo em seguida subindo suave
       Animated.sequence([
-        Animated.delay(180),
+        Animated.delay(220),
         Animated.parallel([
           Animated.timing(contentOpacity, {
             toValue: 1,
-            duration: 450,
+            duration: 500,
             easing: Easing.out(Easing.cubic),
             useNativeDriver: true,
           }),
           Animated.timing(contentTranslateY, {
             toValue: 0,
-            duration: 450,
+            duration: 500,
             easing: Easing.out(Easing.cubic),
             useNativeDriver: true,
           }),
@@ -58,18 +63,17 @@ export default function SplashScreen() {
       ]),
     ]);
 
-    // 3. Flutuação leve e contínua no mascote depois de entrar
     const floatLoop = Animated.loop(
       Animated.sequence([
         Animated.timing(mascotFloat, {
-          toValue: -5,
-          duration: 700,
+          toValue: -6,
+          duration: 850,
           easing: Easing.inOut(Easing.sin),
           useNativeDriver: true,
         }),
         Animated.timing(mascotFloat, {
           toValue: 0,
-          duration: 700,
+          duration: 850,
           easing: Easing.inOut(Easing.sin),
           useNativeDriver: true,
         }),
@@ -80,9 +84,14 @@ export default function SplashScreen() {
       floatLoop.start();
     });
 
+    const msgTimer = setInterval(() => {
+      setMsgIndex((prev) => (prev + 1) % LOADING_MESSAGES.length);
+    }, 1400);
+
     return () => {
       entrance.stop();
       floatLoop.stop();
+      clearInterval(msgTimer);
     };
   }, [logoOpacity, logoScale, contentOpacity, contentTranslateY, mascotFloat]);
 
@@ -91,40 +100,21 @@ export default function SplashScreen() {
       <StatusBar barStyle="light-content" backgroundColor={COLORS.tomate} />
 
       <View style={styles.centerContent}>
-        {/* Pílula da edição */}
+        {/* Mascote maior e sem círculo */}
         <Animated.View
           style={[
-            styles.editionPill,
-            {
-              opacity: contentOpacity,
-              transform: [{ translateY: contentTranslateY }],
-            },
-          ]}
-        >
-          <View style={styles.yellowDot} />
-          <Text style={styles.editionText}>12ª edição solidária • 2026</Text>
-        </Animated.View>
-
-        {/* Círculo do mascote com pop-in elástico */}
-        <Animated.View
-          style={[
-            styles.logoOuterRing,
+            styles.mascotWrapper,
             {
               opacity: logoOpacity,
-              transform: [{ scale: logoScale }],
+              transform: [{ scale: logoScale }, { translateY: mascotFloat }],
             },
           ]}
         >
-          <View style={styles.logoInnerCircle}>
-            <Animated.Image
-              source={MASCOTE_IMG}
-              style={[
-                styles.mascotImg,
-                { transform: [{ translateY: mascotFloat }] },
-              ]}
-              resizeMode="contain"
-            />
-          </View>
+          <Animated.Image
+            source={MASCOTE_IMG}
+            style={styles.mascotImg}
+            resizeMode="contain"
+          />
         </Animated.View>
 
         {/* Marca Paelito + Selo ABADEUS */}
@@ -154,7 +144,7 @@ export default function SplashScreen() {
       {/* Rodapé de carregamento */}
       <Animated.View style={[styles.footer, { opacity: contentOpacity }]}>
         <ActivityIndicator size="small" color={COLORS.acafrao} />
-        <Text style={styles.loadingText}>Aquecendo os tachos solidários...</Text>
+        <Text style={styles.loadingText}>{LOADING_MESSAGES[msgIndex]}</Text>
       </Animated.View>
     </SafeAreaView>
   );
@@ -174,51 +164,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  editionPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.18)',
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 20,
-    marginBottom: 24,
-    gap: 6,
-  },
-  yellowDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-    backgroundColor: COLORS.acafrao,
-  },
-  editionText: {
-    color: COLORS.creme,
-    fontSize: 11,
-    fontFamily: FONTS.bodySemiBold,
-    letterSpacing: 0.4,
-  },
-  logoOuterRing: {
-    width: 124,
-    height: 124,
-    borderRadius: 62,
-    backgroundColor: 'rgba(244, 184, 42, 0.25)',
+  mascotWrapper: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 18,
-    borderWidth: 2,
-    borderColor: COLORS.acafrao,
-  },
-  logoInnerCircle: {
-    width: 98,
-    height: 98,
-    borderRadius: 49,
-    backgroundColor: COLORS.creme,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 6,
+    marginBottom: 14,
   },
   mascotImg: {
-    width: 82,
-    height: 82,
+    width: 168,
+    height: 168,
   },
   textBlock: {
     alignItems: 'center',
@@ -228,37 +181,47 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.headingExtraBold,
     color: COLORS.branco,
     lineHeight: 54,
+    includeFontPadding: false,
   },
   brandTagline: {
     fontSize: 14,
     fontFamily: FONTS.bodyMedium,
     color: '#FFE4E1',
     textAlign: 'center',
-    lineHeight: 21,
-    marginTop: 4,
-    marginBottom: 20,
+    lineHeight: 20,
+    marginTop: 6,
+    marginBottom: 22,
+    includeFontPadding: false,
   },
   abadeusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: COLORS.creme,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 18,
-    gap: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    borderRadius: 20,
+    gap: 7,
   },
   abadeusBadgeText: {
     fontSize: 11,
+    lineHeight: 14,
     fontFamily: FONTS.bodyBold,
     color: COLORS.preto,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
   },
   footer: {
     alignItems: 'center',
     gap: 8,
+    minHeight: 42,
   },
   loadingText: {
     color: COLORS.creme,
     fontSize: 12,
+    lineHeight: 16,
     fontFamily: FONTS.bodySemiBold,
+    textAlign: 'center',
+    includeFontPadding: false,
   },
 });

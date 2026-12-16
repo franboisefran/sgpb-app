@@ -152,7 +152,7 @@ export default function MyOrdersScreen({
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.creme },
-  scrollContent: { paddingHorizontal: 16, paddingBottom: 24 },
+  scrollContent: { paddingHorizontal: 16, paddingBottom: 96 },
   pageTitle: {
     fontSize: 25,
     fontFamily: FONTS.headingExtraBold,
@@ -212,12 +212,11 @@ const styles = StyleSheet.create({
   },
   tabPillText: {
     fontSize: 11,
-    lineHeight: 15,
+    lineHeight: 13,
     fontFamily: FONTS.bodySemiBold,
     color: COLORS.preto,
     includeFontPadding: false,
     textAlignVertical: 'center',
-    marginTop: 1,
   },
   tabPillTextActive: {
     color: COLORS.branco,
@@ -290,11 +289,11 @@ const styles = StyleSheet.create({
   },
   helpBtnText: {
     fontSize: 12,
-    lineHeight: 16,
+    lineHeight: 14,
     fontFamily: FONTS.bodyBold,
     color: COLORS.mediterraneo,
     includeFontPadding: false,
-    marginTop: 1,
+    textAlignVertical: 'center',
   },
   solidaryFooter: {
     alignItems: 'center',
@@ -312,11 +311,11 @@ const styles = StyleSheet.create({
   },
   solidaryPillText: {
     fontSize: 11,
-    lineHeight: 15,
+    lineHeight: 13,
     fontFamily: FONTS.bodySemiBold,
     color: COLORS.tomate,
     includeFontPadding: false,
-    marginTop: 1,
+    textAlignVertical: 'center',
   },
   solidarySub: {
     fontSize: 11,

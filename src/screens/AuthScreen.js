@@ -54,7 +54,9 @@ export default function AuthScreen({ onLoginSuccess }) {
   const [buyerEmail, setBuyerEmail] = useState('');
   const [buyerPhone, setBuyerPhone] = useState('');
   const [buyerPassword, setBuyerPassword] = useState('');
+  const [buyerConfirmPassword, setBuyerConfirmPassword] = useState('');
   const [showBuyerPassword, setShowBuyerPassword] = useState(false);
+  const [showBuyerConfirmPassword, setShowBuyerConfirmPassword] = useState(false);
   const [buyerErrorMsg, setBuyerErrorMsg] = useState('');
 
   // Campos equipe (admin / voluntário / parceiro)
@@ -68,6 +70,7 @@ export default function AuthScreen({ onLoginSuccess }) {
   const buyerEmailRef = useRef(null);
   const buyerPhoneRef = useRef(null);
   const buyerPasswordRef = useRef(null);
+  const buyerConfirmPasswordRef = useRef(null);
   const staffPasswordRef = useRef(null);
 
   // Refs de layout para centralizar o campo focado
@@ -90,7 +93,9 @@ export default function AuthScreen({ onLoginSuccess }) {
     setBuyerEmail('');
     setBuyerPhone('');
     setBuyerPassword('');
+    setBuyerConfirmPassword('');
     setShowBuyerPassword(false);
+    setShowBuyerConfirmPassword(false);
     setBuyerErrorMsg('');
   };
 
@@ -136,6 +141,7 @@ export default function AuthScreen({ onLoginSuccess }) {
     const cleanEmail = buyerEmail.trim().toLowerCase();
     const phoneDigits = buyerPhone.replace(/\D/g, '');
     const cleanPassword = buyerPassword.trim();
+    const cleanConfirmPassword = buyerConfirmPassword.trim();
     setBuyerErrorMsg('');
 
     if (buyerAuthMode === 'REGISTER') {
@@ -164,6 +170,13 @@ export default function AuthScreen({ onLoginSuccess }) {
         const msg = 'A senha deve ter pelo menos 6 caracteres';
         setBuyerErrorMsg(msg);
         notifyAlert('Senha muito curta', msg);
+        return;
+      }
+
+      if (cleanPassword !== cleanConfirmPassword) {
+        const msg = 'As senhas não coincidem - digite a mesma senha nos dois campos';
+        setBuyerErrorMsg(msg);
+        notifyAlert('Senhas diferentes', msg);
         return;
       }
 
@@ -265,7 +278,7 @@ export default function AuthScreen({ onLoginSuccess }) {
     try {
       const user = await api.login(emailClean, passClean);
       if (user.role === 'BUYER') {
-        const msg = 'Esta conta é de comprador. Use a aba "Sou apoiador"';
+        const msg = 'Esta conta é de comprador! Use a aba "Sou apoiador"';
         setStaffErrorMsg(msg);
         notifyAlert('Perfil inválido', msg);
         return;
@@ -278,7 +291,7 @@ export default function AuthScreen({ onLoginSuccess }) {
           notifyAlert('Modo contingência offline', 'Acesso liberado pelo banco local SQLite');
           onLoginSuccess(localUser);
         } else {
-          setStaffErrorMsg('Servidor offline e credenciais não validadas localmente.');
+          setStaffErrorMsg('Servidor offline e credenciais não validadas localmente');
         }
       } else {
         setStaffErrorMsg(err.message);
@@ -302,7 +315,7 @@ export default function AuthScreen({ onLoginSuccess }) {
           style={styles.container}
           contentContainerStyle={[
             styles.scrollContent,
-            keyboardOpen && { paddingBottom: 160 },
+            keyboardOpen && { paddingBottom: 180 },
           ]}
           onLayout={(e) => {
             scrollViewHeightRef.current = e.nativeEvent.layout.height;
@@ -501,8 +514,13 @@ export default function AuthScreen({ onLoginSuccess }) {
                       }
                       placeholderTextColor={COLORS.cinzaTexto}
                       onFocus={() => scrollToField('buyerPassword')}
-                      returnKeyType="done"
-                      onSubmitEditing={handleBuyerSubmit}
+                      returnKeyType={buyerAuthMode === 'REGISTER' ? 'next' : 'done'}
+                      submitBehavior={buyerAuthMode === 'REGISTER' ? 'submit' : 'blurAndSubmit'}
+                      onSubmitEditing={() =>
+                        buyerAuthMode === 'REGISTER'
+                          ? buyerConfirmPasswordRef.current?.focus()
+                          : handleBuyerSubmit()
+                      }
                     />
                     <TouchableOpacity
                       style={styles.eyeBtn}
@@ -516,6 +534,42 @@ export default function AuthScreen({ onLoginSuccess }) {
                     </TouchableOpacity>
                   </View>
                 </View>
+
+                {buyerAuthMode === 'REGISTER' && (
+                  <View onLayout={registerFieldY('buyerConfirmPassword')}>
+                    <Text style={styles.inputLabel}>Confirmar senha</Text>
+                    <View style={styles.passwordInputWrap}>
+                      <TextInput
+                        ref={buyerConfirmPasswordRef}
+                        style={styles.passwordInput}
+                        value={buyerConfirmPassword}
+                        onChangeText={(text) => {
+                          setBuyerConfirmPassword(text);
+                          if (buyerErrorMsg) setBuyerErrorMsg('');
+                        }}
+                        maxLength={64}
+                        secureTextEntry={!showBuyerConfirmPassword}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        placeholder="Digite a senha novamente"
+                        placeholderTextColor={COLORS.cinzaTexto}
+                        onFocus={() => scrollToField('buyerConfirmPassword')}
+                        returnKeyType="done"
+                        onSubmitEditing={handleBuyerSubmit}
+                      />
+                      <TouchableOpacity
+                        style={styles.eyeBtn}
+                        onPress={() => setShowBuyerConfirmPassword((prev) => !prev)}
+                      >
+                        <Feather
+                          name={showBuyerConfirmPassword ? 'eye-off' : 'eye'}
+                          size={18}
+                          color={COLORS.cinzaTexto}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                )}
 
                 {!!buyerErrorMsg && (
                   <View style={styles.lockoutWarningBox}>
@@ -671,7 +725,7 @@ export default function AuthScreen({ onLoginSuccess }) {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: COLORS.creme },
   container: { flex: 1, backgroundColor: COLORS.creme },
-  scrollContent: { flexGrow: 1, paddingHorizontal: 18, paddingTop: 24, paddingBottom: 40 },
+  scrollContent: { flexGrow: 1, paddingHorizontal: 18, paddingTop: 24, paddingBottom: 48 },
   contentWrapper: {
     width: '100%',
     maxWidth: 480,
@@ -711,12 +765,11 @@ const styles = StyleSheet.create({
   },
   modeTabText: {
     fontSize: 13,
-    lineHeight: 16,
+    lineHeight: 15,
     fontFamily: FONTS.bodySemiBold,
     color: COLORS.preto,
     includeFontPadding: false,
     textAlignVertical: 'center',
-    marginTop: 1,
   },
   modeTabTextActive: {
     color: COLORS.branco,
@@ -762,6 +815,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 9,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   subToggleBtnActive: {
     backgroundColor: COLORS.branco,
@@ -769,9 +823,11 @@ const styles = StyleSheet.create({
   },
   subToggleText: {
     fontSize: 12,
+    lineHeight: 14,
     fontFamily: FONTS.bodyMedium,
     color: COLORS.cinzaTexto,
     includeFontPadding: false,
+    textAlignVertical: 'center',
   },
   subToggleTextActive: {
     fontFamily: FONTS.bodyBold,
@@ -862,11 +918,10 @@ const styles = StyleSheet.create({
   primaryBuyerBtnText: {
     color: COLORS.branco,
     fontSize: 14,
-    lineHeight: 18,
+    lineHeight: 16,
     fontFamily: FONTS.bodyBold,
     includeFontPadding: false,
     textAlignVertical: 'center',
-    marginTop: 1,
   },
   lgpdRow: {
     flexDirection: 'row',

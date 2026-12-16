@@ -66,7 +66,7 @@ const INITIAL_PRODUCTS = [
     description: 'Porção individual + 4 minichurros artesanais + refrigerante lata ou água',
     image: 'https://images.unsplash.com/photo-1624371414361-e670edf4898d?w=800',
     topLeftBadge: { text: 'Combo Paelito', bg: COLORS.mediterraneo, color: COLORS.branco },
-    topRightBadge: { text: '+ Refri grátis', bg: '#FDE6A8', color: COLORS.preto },
+    topRightBadge: { text: '+ Refri ou água grátis', bg: '#FDE6A8', color: COLORS.preto },
     footerInfo: 'Frutos do mar, carnes ou veggie',
     footerIcon: 'heart-outline',
   },
@@ -298,7 +298,7 @@ export default function BuyerScreen({ user, onLogout }) {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: COLORS.creme },
   container: { flex: 1, backgroundColor: COLORS.creme },
-  scrollContent: { paddingHorizontal: 16, paddingBottom: 24 },
+  scrollContent: { paddingHorizontal: 16, paddingBottom: 96 },
   menuHeaderWrap: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -318,15 +318,17 @@ const styles = StyleSheet.create({
     marginRight: 8,
     borderWidth: 1,
     borderColor: '#EADBC0',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   filterPillActive: { backgroundColor: COLORS.tomate, borderColor: COLORS.tomate },
-  filterPillText: { 
-    fontSize: 12, 
-    fontFamily: FONTS.bodySemiBold, 
+  filterPillText: {
+    fontSize: 12,
+    lineHeight: 14,
+    fontFamily: FONTS.bodySemiBold,
     color: COLORS.preto,
-    includeFontPadding: false, 
-    lineHeight: 16, 
-    marginTop: 1
+    includeFontPadding: false,
+    textAlignVertical: 'center',
   },
   filterPillTextActive: { color: COLORS.branco },
 });

@@ -238,7 +238,7 @@ export default function EventInfoScreen({ onOrderNow }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.creme },
-  scrollContent: { paddingHorizontal: 16, paddingBottom: 24 },
+  scrollContent: { paddingHorizontal: 16, paddingBottom: 96 },
   heroTitle: {
     fontSize: 26,
     fontFamily: FONTS.headingExtraBold,
@@ -507,10 +507,10 @@ const styles = StyleSheet.create({
   gpsBtnText: {
     color: COLORS.branco,
     fontSize: 12,
-    lineHeight: 16,
+    lineHeight: 14,
     fontFamily: FONTS.bodyBold,
     includeFontPadding: false,
-    marginTop: 1,
+    textAlignVertical: 'center',
   },
   pickupChoiceTitle: {
     fontSize: 18,

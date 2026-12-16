@@ -587,7 +587,7 @@ export default function CatalogCheckoutScreen({
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.creme },
-  scrollContent: { paddingHorizontal: 16, paddingBottom: 24 },
+  scrollContent: { paddingHorizontal: 16, paddingBottom: 96 },
   subHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -670,11 +670,10 @@ const styles = StyleSheet.create({
   },
   groupBadgeText: {
     fontSize: 10,
-    lineHeight: 13,
+    lineHeight: 12,
     fontFamily: FONTS.bodyBold,
     includeFontPadding: false,
     textAlignVertical: 'center',
-    marginTop: 1,
   },
   groupHeader: {
     paddingHorizontal: 14,
@@ -740,11 +739,11 @@ const styles = StyleSheet.create({
   },
   weightPillText: {
     fontSize: 10,
-    lineHeight: 13,
+    lineHeight: 12,
     fontFamily: FONTS.bodySemiBold,
     color: '#7A5410',
     includeFontPadding: false,
-    marginTop: 1,
+    textAlignVertical: 'center',
   },
   pausedPill: {
     backgroundColor: '#FDE8E6',
@@ -896,12 +895,11 @@ const styles = StyleSheet.create({
   },
   donationBtnText: {
     fontSize: 12,
-    lineHeight: 16,
+    lineHeight: 14,
     fontFamily: FONTS.bodyBold,
     color: COLORS.tomate,
     includeFontPadding: false,
     textAlignVertical: 'center',
-    marginTop: 1,
   },
   donationBtnTextActive: {
     color: COLORS.branco,
@@ -1018,11 +1016,11 @@ const styles = StyleSheet.create({
   },
   hundredDonationText: {
     fontSize: 10,
-    lineHeight: 13,
+    lineHeight: 12,
     fontFamily: FONTS.bodyBold,
     color: '#2E7D32',
     includeFontPadding: false,
-    marginTop: 1,
+    textAlignVertical: 'center',
   },
   totalValue: {
     fontSize: 24,

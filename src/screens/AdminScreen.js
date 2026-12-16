@@ -312,7 +312,7 @@ export default function AdminScreen({ user, onLogout }) {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: COLORS.creme },
   container: { flex: 1, backgroundColor: COLORS.creme },
-  scrollContent: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 76 },
+  scrollContent: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 96 },
   partnerHeroCard: {
     backgroundColor: COLORS.branco,
     borderRadius: 18,
@@ -369,11 +369,10 @@ const styles = StyleSheet.create({
   secondaryQuickActionText: {
     color: COLORS.preto,
     fontSize: 13,
-    lineHeight: 17,
+    lineHeight: 15,
     fontFamily: FONTS.bodyBold,
     includeFontPadding: false,
     textAlignVertical: 'center',
-    marginTop: 1,
   },
   revenueCard: { backgroundColor: COLORS.mediterraneo, borderRadius: 20, padding: 18, marginBottom: 14, elevation: 3 },
   revenueTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },

@@ -101,15 +101,16 @@ const styles = StyleSheet.create({
   },
   activeOpText: {
     fontSize: 11,
-    lineHeight: 14,
+    lineHeight: 13,
     fontFamily: FONTS.bodySemiBold,
     color: '#2E7D32',
     includeFontPadding: false,
-    marginTop: 1,
+    textAlignVertical: 'center',
   },
   reportBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: COLORS.branco,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -120,11 +121,10 @@ const styles = StyleSheet.create({
   },
   reportBtnText: {
     fontSize: 11,
-    lineHeight: 14,
+    lineHeight: 13,
     fontFamily: FONTS.bodyBold,
     color: COLORS.mediterraneo,
     includeFontPadding: false,
     textAlignVertical: 'center',
-    marginTop: 1,
   },
 });

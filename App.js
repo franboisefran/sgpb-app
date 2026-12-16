@@ -19,6 +19,8 @@ import {
   Poppins_700Bold,
 } from '@expo-google-fonts/poppins';
 
+const SPLASH_DURATION_MS = 5200;
+
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
     Baloo2_500Medium,
@@ -35,12 +37,22 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
 
   useEffect(() => {
-    initLocalDatabase();
-    const timer = setTimeout(() => {
-      setScreen('AUTH');
-    }, 2500);
-    return () => clearTimeout(timer);
+    try {
+      initLocalDatabase();
+    } catch {
+      // Mantém inicialização mesmo se o banco local estiver indisponível no momento
+    }
   }, []);
+
+  useEffect(() => {
+    if (!fontsLoaded && !fontError) return;
+
+    const timer = setTimeout(() => {
+      setScreen((prev) => (prev === 'SPLASH' ? 'AUTH' : prev));
+    }, SPLASH_DURATION_MS);
+
+    return () => clearTimeout(timer);
+  }, [fontsLoaded, fontError]);
 
   if (!fontsLoaded && !fontError) {
     return null;
