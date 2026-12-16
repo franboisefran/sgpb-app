@@ -48,7 +48,7 @@ export default function EventInfoScreen({ onOrderNow }) {
       <View style={styles.traditionCard}>
         <View style={styles.traditionImageWrap}>
           <Image
-            source={require('../../assets/images/paella-solidaria.png')}
+            source={require('../../assets/images/purpose-paella.jpg')}
             style={styles.traditionImage}
           />
           <View style={styles.traditionOverlay} />

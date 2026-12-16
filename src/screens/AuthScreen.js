@@ -21,8 +21,8 @@ import { FONTS } from '../theme/fonts';
 import { api } from '../services/api';
 import { loginUser, registerBuyer } from '../db';
 
-const LOGO_PAELITO = require('../../assets/images/logo-paelito.png');
-const ABADEUS_LOGO = require('../../assets/images/logo-abadeus.png');
+const LOGO_PAELITO = require('../../assets/images/paelito-logo.png');
+const ABADEUS_LOGO = require('../../assets/images/abadeus-logo.png');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 

@@ -23,10 +23,10 @@ import EventInfoScreen from './EventInfoScreen';
 import { api } from '../services/api';
 
 const LOCAL_IMAGES = {
-  seafood: require('../../assets/images/paella-marinera.png'),
-  meat: require('../../assets/images/paella-valenciana.png'),
-  veggie: require('../../assets/images/paella-vegetariana.png'),
-  fallback: require('../../assets/images/paella-solidaria.png'),
+  seafood: require('../../assets/images/seafood-paella.png'),
+  meat: require('../../assets/images/meat-paella.png'),
+  veggie: require('../../assets/images/veggie-paella.png'),
+  fallback: require('../../assets/images/purpose-paella.jpg'),
 };
 
 const INITIAL_HIGHLIGHTS = [

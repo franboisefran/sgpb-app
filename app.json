@@ -4,7 +4,7 @@
     "slug": "sgpb-app",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon-paelito.png",
+    "icon": "./assets/images/paelito-icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
@@ -12,13 +12,13 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#FFF8E7",
-        "foregroundImage": "./assets/images/icon-paelito.png"
+        "foregroundImage": "./assets/images/paelito-icon.png"
       },
       "package": "com.franboisesteam.sgpbapp",
       "softwareKeyboardLayoutMode": "resize"
     },
     "web": {
-      "favicon": "./assets/images/icon-paelito.png"
+      "favicon": "./assets/images/paelito-icon.png"
     },
     "plugins": [
       "expo-sqlite",

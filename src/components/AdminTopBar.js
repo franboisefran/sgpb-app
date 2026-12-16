@@ -14,7 +14,7 @@ import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/fonts';
 import { api } from '../services/api';
 
-const LOGO_HORIZONTAL = require('../../assets/images/logo-horizontal.png');
+const LOGO_HORIZONTAL = require('../../assets/images/paelito-logo-horizontal.png');
 
 export default function AdminTopBar({ user, onLogout }) {
   const [exporting, setExporting] = useState(false);
