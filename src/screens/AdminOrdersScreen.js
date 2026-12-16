@@ -10,7 +10,7 @@ import {
   Modal,
   Platform,
 } from 'react-native';
-import { Ionicons, Feather } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { COLORS } from '../theme/colors';
@@ -94,7 +94,7 @@ export default function AdminOrdersScreen({ user }) {
     if (!target) return;
     try {
       await api.validatePickup(target.rawOrderNumber, user?.id || 1, 'MANUAL_CODE');
-      Alert.alert('Entrega registrada', `Pedido ${target.code} marcado como entregue.`);
+      Alert.alert('Entrega registrada', `Pedido ${target.code} marcado como entregue`);
       loadOrders();
     } catch (err) {
       Alert.alert('Erro', err.message);
@@ -103,10 +103,10 @@ export default function AdminOrdersScreen({ user }) {
 
   const handleCancelOrder = (orderId) => {
     if (!isAdmin) {
-      Alert.alert('Acesso restrito', 'Apenas o Administrador pode cancelar pedidos.');
+      Alert.alert('Acesso restrito', 'Apenas o Administrador pode cancelar pedidos');
       return;
     }
-    Alert.alert('Cancelar pedido pendente?', 'As porções voltam automaticamente ao estoque.', [
+    Alert.alert('Cancelar pedido pendente?', 'As porções voltam automaticamente ao estoque', [
       { text: 'Voltar', style: 'cancel' },
       {
         text: 'Confirmar cancelamento',
@@ -125,7 +125,7 @@ export default function AdminOrdersScreen({ user }) {
 
   const handleOpenRefund = (orderId) => {
     if (!isAdmin) {
-      Alert.alert('Acesso restrito', 'Apenas o Administrador pode reembolsar pedidos.');
+      Alert.alert('Acesso restrito', 'Apenas o Administrador pode reembolsar pedidos');
       return;
     }
     setRefundOrderId(orderId);
@@ -134,13 +134,13 @@ export default function AdminOrdersScreen({ user }) {
 
   const handleConfirmRefund = async () => {
     if (!refundReason.trim()) {
-      Alert.alert('Justificativa obrigatória', 'Informe o motivo do reembolso para auditoria.');
+      Alert.alert('Justificativa obrigatória', 'Informe o motivo do reembolso para auditoria');
       return;
     }
     try {
       await api.refundOrder(refundOrderId, user?.id || 1, refundReason.trim());
       setRefundOrderId(null);
-      Alert.alert('Reembolso registrado', 'Pedido estornado e estoque devolvido.');
+      Alert.alert('Reembolso registrado', 'Pedido estornado e estoque devolvido');
       loadOrders();
     } catch (err) {
       Alert.alert('Erro no reembolso', err.message);
@@ -168,7 +168,7 @@ export default function AdminOrdersScreen({ user }) {
     const csv = header + rows;
 
     if (Platform.OS === 'web') {
-      Alert.alert('CSV gerado', `${orders.length} pedidos prontos para exportação.`);
+      Alert.alert('CSV gerado', `${orders.length} pedidos prontos para exportação`);
       return;
     }
 
@@ -210,10 +210,7 @@ export default function AdminOrdersScreen({ user }) {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.headerRow}>
-        <View>
-          <Text style={styles.pageTitle}>Gestão de pedidos</Text>
-          <Text style={styles.pageSub}>Festival Solidário ABADEUS 2026</Text>
-        </View>
+        <Text style={styles.pageTitle}>Gestão de pedidos</Text>
         <TouchableOpacity style={styles.refreshPill} onPress={loadOrders}>
           <Feather name="refresh-cw" size={13} color={COLORS.mediterraneo} />
           <Text style={styles.pixDirectText}>Atualizar</Text>
@@ -228,7 +225,6 @@ export default function AdminOrdersScreen({ user }) {
             <Text style={styles.statBigValueLight}>
               R$ {Number(metrics.confirmedRevenue || 0).toFixed(2).replace('.', ',')}
             </Text>
-            <Text style={styles.statFootLight}>100% revertido para ABADEUS</Text>
           </View>
 
           <View style={styles.statSideCol}>
@@ -341,7 +337,7 @@ export default function AdminOrdersScreen({ user }) {
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>Justificativa de reembolso</Text>
             <Text style={styles.modalSub}>
-              Obrigatório para registro na trilha de auditoria (order_status_history).
+              Obrigatório para registro na trilha de auditoria (order_status_history)
             </Text>
             <TextInput
               style={styles.modalInput}
@@ -401,10 +397,9 @@ export default function AdminOrdersScreen({ user }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.creme },
-  scrollContent: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 100 },
+  scrollContent: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 76 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   pageTitle: { fontSize: 23, fontFamily: FONTS.headingExtraBold, color: COLORS.preto, lineHeight: 28 },
-  pageSub: { fontSize: 11, color: COLORS.cinzaTexto, fontFamily: FONTS.bodyMedium },
   refreshPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -416,11 +411,10 @@ const styles = StyleSheet.create({
   },
   pixDirectText: { fontSize: 10, fontFamily: FONTS.bodyBold, color: COLORS.mediterraneo },
   topStatsRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12, gap: 10 },
-  statBox: { flex: 1.15, borderRadius: 16, padding: 14, justifyContent: 'space-between' },
+  statBox: { flex: 1.15, borderRadius: 16, padding: 14, justifyContent: 'center' },
   statBoxPrimary: { backgroundColor: COLORS.tomate },
   statOverlineLight: { fontSize: 10, fontFamily: FONTS.bodyBold, color: '#FFE4E1' },
-  statBigValueLight: { fontSize: 22, fontFamily: FONTS.headingExtraBold, color: COLORS.branco, marginVertical: 4 },
-  statFootLight: { fontSize: 10, fontFamily: FONTS.bodySemiBold, color: COLORS.acafrao },
+  statBigValueLight: { fontSize: 24, fontFamily: FONTS.headingExtraBold, color: COLORS.branco, marginTop: 6 },
   statSideCol: { flex: 1, gap: 8 },
   statSmallBox: { backgroundColor: COLORS.branco, borderRadius: 14, padding: 10, borderWidth: 1, borderColor: '#EADBC0' },
   statSmallLabel: { fontSize: 10, fontFamily: FONTS.bodySemiBold, color: COLORS.cinzaTexto },

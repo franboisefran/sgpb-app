@@ -99,9 +99,10 @@ const FILTERS = ['Todos', 'Paellas', 'Combos', 'Bebidas'];
 export default function BuyerScreen({ user, onLogout }) {
   const [selectedFilter, setSelectedFilter] = useState('Todos');
   const [activeTab, setActiveTab] = useState('HOME');
-  const [quantities, setQuantities] = useState({ 1: 1 });
+  const [quantities, setQuantities] = useState({});
   const [apiProducts, setApiProducts] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [refreshing, setRefreshing] = useState(false);
   const [scrollToSummaryTrigger, setScrollToSummaryTrigger] = useState(0);
 
   const loadBuyerData = useCallback(async () => {
@@ -135,7 +136,7 @@ export default function BuyerScreen({ user, onLogout }) {
             donation: Number(o.donationAmount || 0),
             pixCopyPaste: o.pixCopyPaste,
             customerName: o.user?.name || user?.name || 'Cliente',
-            customerPhone: o.user?.phone || user?.phone || '(48) 99842-1082',
+            customerPhone: o.user?.phone || user?.phone || '',
             createdAt: o.createdAt
               ? new Date(o.createdAt).toLocaleTimeString('pt-BR', {
                   hour: '2-digit',
@@ -156,6 +157,12 @@ export default function BuyerScreen({ user, onLogout }) {
   useEffect(() => {
     loadBuyerData();
   }, [loadBuyerData]);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await loadBuyerData();
+    setRefreshing(false);
+  };
 
   const totalCartItems = Object.values(quantities).reduce((sum, q) => sum + q, 0);
 
@@ -184,12 +191,6 @@ export default function BuyerScreen({ user, onLogout }) {
     handleChangeTab('MENU');
   };
 
-  const handleOrderCreated = (newOrder) => {
-    setOrders((prev) => [newOrder, ...prev]);
-    setQuantities({});
-    handleChangeTab('ORDERS');
-  };
-
   const handleSimulatePay = async (orderId) => {
     try {
       await api.confirmPayment(orderId, {
@@ -199,7 +200,7 @@ export default function BuyerScreen({ user, onLogout }) {
       });
       Alert.alert(
         'Pagamento confirmado!',
-        'Seu QR Code de retirada já foi liberado na aba "Pedidos".'
+        'Seu QR Code de retirada já foi liberado na aba "Pedidos"'
       );
       loadBuyerData();
     } catch (err) {
@@ -229,12 +230,18 @@ export default function BuyerScreen({ user, onLogout }) {
           apiProducts={apiProducts}
           quantities={quantities}
           onUpdateQty={handleUpdateQty}
+          onClearCart={() => setQuantities({})}
           onBack={() => handleChangeTab('HOME')}
-          onOrderCreated={handleOrderCreated}
+          onOrderFinished={() => handleChangeTab('ORDERS')}
           scrollToSummaryTrigger={scrollToSummaryTrigger}
         />
       ) : activeTab === 'ORDERS' ? (
-        <MyOrdersScreen orders={orders} onSimulatePay={handleSimulatePay} />
+        <MyOrdersScreen
+          orders={orders}
+          onSimulatePay={handleSimulatePay}
+          refreshing={refreshing}
+          onRefresh={handleRefresh}
+        />
       ) : activeTab === 'EVENT' ? (
         <EventInfoScreen onOrderNow={() => handleChangeTab('MENU')} />
       ) : (
@@ -291,7 +298,7 @@ export default function BuyerScreen({ user, onLogout }) {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: COLORS.creme },
   container: { flex: 1, backgroundColor: COLORS.creme },
-  scrollContent: { paddingHorizontal: 16, paddingBottom: 110 },
+  scrollContent: { paddingHorizontal: 16, paddingBottom: 24 },
   menuHeaderWrap: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -313,6 +320,13 @@ const styles = StyleSheet.create({
     borderColor: '#EADBC0',
   },
   filterPillActive: { backgroundColor: COLORS.tomate, borderColor: COLORS.tomate },
-  filterPillText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: COLORS.preto },
+  filterPillText: { 
+    fontSize: 12, 
+    fontFamily: FONTS.bodySemiBold, 
+    color: COLORS.preto,
+    includeFontPadding: false, 
+    lineHeight: 16, 
+    marginTop: 1
+  },
   filterPillTextActive: { color: COLORS.branco },
 });

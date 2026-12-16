@@ -53,7 +53,7 @@ export default function AdminCheckinScreen({ user }) {
 
         Alert.alert(
           'Retirada duplicada bloqueada',
-          `O pedido #${order.orderNumber} já foi retirado por ${validator} às ${time}.`
+          `O pedido #${order.orderNumber} já foi retirado por ${validator} às ${time}`
         );
         setCurrentTicket(null);
         return;
@@ -62,7 +62,7 @@ export default function AdminCheckinScreen({ user }) {
       if (order.status !== 'PAID') {
         Alert.alert(
           'Pedido não liberado',
-          `O pedido #${order.orderNumber} está com status "${order.status}". Apenas pedidos PAGOS podem ser retirados.`
+          `O pedido #${order.orderNumber} está com status "${order.status}" - Apenas pedidos PAGOS podem ser retirados`
         );
         setCurrentTicket(null);
         return;
@@ -89,7 +89,7 @@ export default function AdminCheckinScreen({ user }) {
       if (err.isNetworkError) {
         Alert.alert(
           'Modo contingência offline',
-          'Sem conexão com a API. Deseja validar diretamente no banco local SQLite?',
+          'Sem conexão com a API - Deseja validar diretamente no banco local SQLite?',
           [
             { text: 'Cancelar', style: 'cancel' },
             {
@@ -120,7 +120,7 @@ export default function AdminCheckinScreen({ user }) {
       setDeliveredCount((prev) => prev + 1);
       Alert.alert(
         'Validado offline!',
-        `Pedido #${localOrder.order_number} baixado no SQLite local. Sincronize quando a internet voltar.`
+        `Pedido #${localOrder.order_number} baixado no SQLite local. Sincronize quando a internet voltar`
       );
     } catch (dbErr) {
       Alert.alert('Bloqueado no modo offline', dbErr.message);
@@ -137,13 +137,13 @@ export default function AdminCheckinScreen({ user }) {
 
   const handleToggleCamera = async () => {
     if (Platform.OS === 'web') {
-      Alert.alert('Câmera no navegador', 'Use a validação manual no navegador ou teste o scanner no celular.');
+      Alert.alert('Câmera no navegador', 'Use a validação manual no navegador ou teste o scanner no celular');
       return;
     }
     if (!permission?.granted) {
       const res = await requestPermission();
       if (!res.granted) {
-        Alert.alert('Permissão negada', 'Libere o acesso à câmera nas configurações para ler QR Codes.');
+        Alert.alert('Permissão negada', 'Libere o acesso à câmera nas configurações para ler QR Codes');
         return;
       }
     }
@@ -164,7 +164,7 @@ export default function AdminCheckinScreen({ user }) {
       setCurrentTicket(null);
       Alert.alert(
         'Entrega confirmada!',
-        `Recibo ${receipt.receiptCode} emitido com sucesso. Próximo da fila!`
+        `Recibo ${receipt.receiptCode} emitido com sucesso! Próximo da fila!`
       );
     } catch (err) {
       Alert.alert('Erro na validação', err.message);
@@ -175,7 +175,7 @@ export default function AdminCheckinScreen({ user }) {
 
   const handleSyncOffline = async () => {
     if (offlineQueue.length === 0) {
-      Alert.alert('Tudo sincronizado', 'Nenhuma validação offline pendente de envio.');
+      Alert.alert('Tudo sincronizado', 'Nenhuma validação offline pendente de envio');
       return;
     }
     setLoading(true);
@@ -330,7 +330,7 @@ export default function AdminCheckinScreen({ user }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.creme },
-  scrollContent: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 100 },
+  scrollContent: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 72 },
   stationCard: {
     flexDirection: 'row',
     justifyContent: 'space-between',

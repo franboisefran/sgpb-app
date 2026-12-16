@@ -107,7 +107,7 @@ export default function MyOrdersScreen({
           <Ionicons name="receipt-outline" size={34} color={COLORS.cinzaTexto} />
           <Text style={styles.emptyTitle}>Nenhum pedido encontrado</Text>
           <Text style={styles.emptySub}>
-            Faça seu pedido na aba Cardápio para gerar seu voucher com QR Code.
+            Faça seu pedido na aba Cardápio para gerar seu voucher com QR Code
           </Text>
         </View>
       ) : (
@@ -140,11 +140,9 @@ export default function MyOrdersScreen({
       </View>
 
       <View style={styles.solidaryFooter}>
-        <View style={styles.solidaryTitleRow}>
-          <Ionicons name="heart" size={14} color={COLORS.tomate} />
-          <Text style={styles.solidaryTitle}>
-            100% da renda revertida para as oficinas da ABADEUS
-          </Text>
+        <View style={styles.solidaryPill}>
+          <Ionicons name="heart" size={12} color={COLORS.tomate} />
+          <Text style={styles.solidaryPillText}>100% da renda revertida para a ABADEUS</Text>
         </View>
         <Text style={styles.solidarySub}>Obrigado por apoiar esta causa solidária!</Text>
       </View>
@@ -154,7 +152,7 @@ export default function MyOrdersScreen({
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.creme },
-  scrollContent: { paddingHorizontal: 16, paddingBottom: 100 },
+  scrollContent: { paddingHorizontal: 16, paddingBottom: 24 },
   pageTitle: {
     fontSize: 25,
     fontFamily: FONTS.headingExtraBold,
@@ -205,6 +203,8 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 1,
     borderColor: '#EADBC0',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   tabPillActive: {
     backgroundColor: COLORS.tomate,
@@ -212,8 +212,12 @@ const styles = StyleSheet.create({
   },
   tabPillText: {
     fontSize: 11,
+    lineHeight: 15,
     fontFamily: FONTS.bodySemiBold,
     color: COLORS.preto,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+    marginTop: 1,
   },
   tabPillTextActive: {
     color: COLORS.branco,
@@ -248,7 +252,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderColor: '#EADBC0',
-    marginBottom: 18,
+    marginBottom: 16,
   },
   helpIconCircle: {
     width: 44,
@@ -276,6 +280,7 @@ const styles = StyleSheet.create({
   helpBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
     paddingHorizontal: 16,
     paddingVertical: 10,
@@ -285,30 +290,39 @@ const styles = StyleSheet.create({
   },
   helpBtnText: {
     fontSize: 12,
+    lineHeight: 16,
     fontFamily: FONTS.bodyBold,
     color: COLORS.mediterraneo,
+    includeFontPadding: false,
+    marginTop: 1,
   },
   solidaryFooter: {
     alignItems: 'center',
-    paddingVertical: 8,
+    paddingVertical: 4,
   },
-  solidaryTitleRow: {
+  solidaryPill: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: '#FDE8E6',
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 16,
     gap: 6,
   },
-  solidaryTitle: {
-    fontSize: 12,
-    fontFamily: FONTS.bodyBold,
+  solidaryPillText: {
+    fontSize: 11,
+    lineHeight: 15,
+    fontFamily: FONTS.bodySemiBold,
     color: COLORS.tomate,
-    textAlign: 'center',
+    includeFontPadding: false,
+    marginTop: 1,
   },
   solidarySub: {
     fontSize: 11,
     fontFamily: FONTS.bodyRegular,
     color: COLORS.cinzaTexto,
     textAlign: 'center',
-    marginTop: 2,
+    marginTop: 6,
   },
 });

@@ -32,11 +32,6 @@ export default function EventInfoScreen({ onOrderNow }) {
       showsVerticalScrollIndicator={false}
     >
       {/* 1. Hero institucional */}
-      <View style={styles.editionPill}>
-        <View style={styles.redDot} />
-        <Text style={styles.editionPillText}>12ª edição solidária</Text>
-      </View>
-
       <Text style={styles.heroTitle}>Mais que gastronomia, um compromisso com o futuro</Text>
       <Text style={styles.heroSub}>
         A união entre a culinária mediterrânea e a transformação social de centenas de famílias em
@@ -52,9 +47,6 @@ export default function EventInfoScreen({ onOrderNow }) {
           />
           <View style={styles.traditionOverlay} />
           <View style={styles.traditionTextWrap}>
-            <View style={styles.traditionBadge}>
-              <Text style={styles.traditionBadgeText}>Paelito • Sabor e solidariedade</Text>
-            </View>
             <Text style={styles.traditionPhotoTitle}>Tradição e cozinha solidária</Text>
           </View>
         </View>
@@ -65,7 +57,7 @@ export default function EventInfoScreen({ onOrderNow }) {
           <Text style={styles.cardParagraph}>
             Preparada por chefs voluntários e pela comunidade de Criciúma, a paella do Paelito reúne
             opções de frutos do mar, carnes e veggie em arroz ao açafrão espanhol, cozida lentamente
-            em tachos gigantes.
+            em tachos gigantes para manter o sabor e a temperatura ideais
           </Text>
 
           <View style={styles.profitHighlight}>
@@ -83,7 +75,7 @@ export default function EventInfoScreen({ onOrderNow }) {
       <Text style={styles.sectionDesc}>
         Há mais de 45 anos no bairro Cristo Redentor, a ABADEUS promove cidadania, inovação
         pedagógica e acolhimento para crianças, adolescentes e famílias em situação de
-        vulnerabilidade.
+        vulnerabilidade
       </Text>
 
       <View style={styles.impactGrid}>
@@ -128,7 +120,7 @@ export default function EventInfoScreen({ onOrderNow }) {
         <Text style={styles.testimonialQuote}>
           "Entrei na oficina de programação da ABADEUS aos 14 anos. Hoje sou técnico contratado e
           ajudo a sustentar meus pais. Cada prato vendido nesta paella abre a porta para outro jovem
-          como eu."
+          como eu"
         </Text>
         <View style={styles.testimonialAuthorRow}>
           <View style={styles.authorAvatar}>
@@ -200,7 +192,7 @@ export default function EventInfoScreen({ onOrderNow }) {
         </View>
         <Text style={styles.optionDesc}>
           Sem precisar descer do carro, passe pela via sinalizada em frente à ABADEUS. Nossos
-          voluntários escaneiam seu QR Code e entregam seu pedido lacrado.
+          voluntários escaneiam seu QR Code e entregam seu pedido lacrado!
         </Text>
         <View style={styles.optionHighlightPill}>
           <Feather name="zap" size={13} color={COLORS.mediterraneo} />
@@ -219,7 +211,7 @@ export default function EventInfoScreen({ onOrderNow }) {
         </View>
         <Text style={styles.optionDesc}>
           Para quem quiser descer, conhecer a equipe voluntária, acompanhar os tachos de perto e
-          aproveitar o espaço de convivência.
+          aproveitar o espaço de convivência!
         </Text>
         <View style={[styles.optionHighlightPill, { backgroundColor: '#FFF8E6' }]}>
           <Ionicons name="musical-note" size={13} color="#C88A14" />
@@ -246,31 +238,13 @@ export default function EventInfoScreen({ onOrderNow }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.creme },
-  scrollContent: { paddingHorizontal: 16, paddingBottom: 110 },
-  editionPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    backgroundColor: COLORS.branco,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 16,
-    marginTop: 14,
-    marginBottom: 8,
-  },
-  redDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: COLORS.tomate,
-    marginRight: 6,
-  },
-  editionPillText: { fontSize: 10, fontFamily: FONTS.bodyBold, color: COLORS.preto },
+  scrollContent: { paddingHorizontal: 16, paddingBottom: 24 },
   heroTitle: {
     fontSize: 26,
     fontFamily: FONTS.headingExtraBold,
     color: COLORS.tomate,
     lineHeight: 32,
+    marginTop: 14,
     marginBottom: 6,
   },
   heroSub: {
@@ -306,19 +280,6 @@ const styles = StyleSheet.create({
     bottom: 14,
     left: 14,
     right: 14,
-  },
-  traditionBadge: {
-    backgroundColor: COLORS.acafrao,
-    alignSelf: 'flex-start',
-    paddingHorizontal: 9,
-    paddingVertical: 3,
-    borderRadius: 8,
-    marginBottom: 5,
-  },
-  traditionBadgeText: {
-    fontSize: 10,
-    fontFamily: FONTS.bodyBold,
-    color: COLORS.preto,
   },
   traditionPhotoTitle: {
     fontSize: 20,
@@ -546,7 +507,10 @@ const styles = StyleSheet.create({
   gpsBtnText: {
     color: COLORS.branco,
     fontSize: 12,
+    lineHeight: 16,
     fontFamily: FONTS.bodyBold,
+    includeFontPadding: false,
+    marginTop: 1,
   },
   pickupChoiceTitle: {
     fontSize: 18,

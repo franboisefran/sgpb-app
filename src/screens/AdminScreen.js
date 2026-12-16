@@ -86,7 +86,7 @@ export default function AdminScreen({ user, onLogout }) {
       setSaleQty(1);
       Alert.alert(
         'Venda registrada!',
-        `Pedido #${order.orderNumber} confirmado via ${paymentMethod} e liberado para retirada.`
+        `Pedido #${order.orderNumber} confirmado via ${paymentMethod} e liberado para retirada`
       );
       loadDashboard();
     } catch (err) {
@@ -167,9 +167,7 @@ export default function AdminScreen({ user, onLogout }) {
             onPress={() => setSaleModalVisible(true)}
           >
             <Feather name="plus-circle" size={18} color={COLORS.preto} />
-            <Text style={styles.secondaryQuickActionText}>
-              Registrar venda balcão (Pix, Cartão ou Dinheiro)
-            </Text>
+            <Text style={styles.secondaryQuickActionText}>Registrar venda no balcão</Text>
           </TouchableOpacity>
 
           <View style={styles.revenueCard}>
@@ -214,16 +212,6 @@ export default function AdminScreen({ user, onLogout }) {
               </Text>
               <Text style={styles.kpiSubText}>
                 {dashboard.remainingPickups || 0} aguardando retirada
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.footerBanner}>
-            <Ionicons name="heart" size={18} color={COLORS.tomate} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.footerBannerTitle}>Solidariedade que alimenta vidas</Text>
-              <Text style={styles.footerBannerDesc}>
-                100% dos recursos vão para os programas de educação e qualificação da ABADEUS
               </Text>
             </View>
           </View>
@@ -324,7 +312,7 @@ export default function AdminScreen({ user, onLogout }) {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: COLORS.creme },
   container: { flex: 1, backgroundColor: COLORS.creme },
-  scrollContent: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 100 },
+  scrollContent: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 76 },
   partnerHeroCard: {
     backgroundColor: COLORS.branco,
     borderRadius: 18,
@@ -373,11 +361,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: COLORS.acafrao,
     borderRadius: 14,
-    paddingVertical: 12,
+    paddingVertical: 13,
+    paddingHorizontal: 18,
     marginBottom: 16,
     gap: 8,
   },
-  secondaryQuickActionText: { color: COLORS.preto, fontSize: 13, fontFamily: FONTS.bodyBold },
+  secondaryQuickActionText: {
+    color: COLORS.preto,
+    fontSize: 13,
+    lineHeight: 17,
+    fontFamily: FONTS.bodyBold,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+    marginTop: 1,
+  },
   revenueCard: { backgroundColor: COLORS.mediterraneo, borderRadius: 20, padding: 18, marginBottom: 14, elevation: 3 },
   revenueTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
   revenueOverline: { fontSize: 10, fontFamily: FONTS.bodyBold, color: '#CFE6F2' },
@@ -393,18 +390,6 @@ const styles = StyleSheet.create({
   kpiTitle: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: COLORS.cinzaTexto },
   kpiBigValue: { fontSize: 22, fontFamily: FONTS.headingExtraBold, color: COLORS.tomate, marginBottom: 2 },
   kpiSubText: { fontSize: 10, color: COLORS.cinzaTexto, fontFamily: FONTS.bodyMedium },
-  footerBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FDF1D6',
-    borderRadius: 14,
-    padding: 14,
-    gap: 10,
-    borderWidth: 1,
-    borderColor: '#F3DFB3',
-  },
-  footerBannerTitle: { fontSize: 12, fontFamily: FONTS.bodyBold, color: COLORS.preto },
-  footerBannerDesc: { fontSize: 11, fontFamily: FONTS.bodyRegular, color: COLORS.cinzaTexto, marginTop: 2, lineHeight: 16 },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 20 },
   modalCard: { backgroundColor: COLORS.branco, borderRadius: 18, padding: 18 },
   modalTitle: { fontSize: 18, fontFamily: FONTS.headingExtraBold, color: COLORS.preto, marginBottom: 10 },

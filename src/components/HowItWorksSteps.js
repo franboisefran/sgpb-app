@@ -33,14 +33,16 @@ const STEPS = [
 export default function HowItWorksSteps() {
   return (
     <View style={styles.stepsSection}>
-      <Text style={styles.stepsOverline}>Praticidade total</Text>
       <Text style={styles.stepsMainTitle}>Como funciona em 4 passos</Text>
       <Text style={styles.stepsSubtitle}>
         Tudo pensado para você retirar sem fila e sem complicação
       </Text>
 
-      {STEPS.map((step) => (
-        <View key={step.num} style={styles.stepCard}>
+      {STEPS.map((step, index) => (
+        <View
+          key={step.num}
+          style={[styles.stepCard, index === STEPS.length - 1 && { marginBottom: 0 }]}
+        >
           <View style={[styles.stepNumberCircle, { backgroundColor: step.color }]}>
             <Text
               style={[
@@ -68,25 +70,19 @@ const styles = StyleSheet.create({
     padding: 16,
     marginTop: 8,
   },
-  stepsOverline: {
-    fontSize: 10,
-    fontFamily: FONTS.bodyBold,
-    color: '#B87D14',
-    textAlign: 'center',
-  },
   stepsMainTitle: {
     fontSize: 20,
     fontFamily: FONTS.headingExtraBold,
     color: COLORS.preto,
     textAlign: 'center',
     lineHeight: 26,
-    marginTop: 2,
   },
   stepsSubtitle: {
     fontSize: 12,
     fontFamily: FONTS.bodyRegular,
     color: COLORS.cinzaTexto,
     textAlign: 'center',
+    marginTop: 2,
     marginBottom: 14,
   },
   stepCard: {

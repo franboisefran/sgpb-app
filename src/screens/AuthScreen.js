@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   Alert,
   Image,
   KeyboardAvoidingView,
+  Keyboard,
   Platform,
   ActivityIndicator,
 } from 'react-native';
@@ -46,6 +47,7 @@ export default function AuthScreen({ onLoginSuccess }) {
   const [mode, setMode] = useState('BUYER'); // BUYER | STAFF
   const [buyerAuthMode, setBuyerAuthMode] = useState('LOGIN'); // LOGIN | REGISTER
   const [loading, setLoading] = useState(false);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
 
   // Campos apoiador / comprador
   const [buyerName, setBuyerName] = useState('');
@@ -61,11 +63,27 @@ export default function AuthScreen({ onLoginSuccess }) {
   const [showPassword, setShowPassword] = useState(false);
   const [staffErrorMsg, setStaffErrorMsg] = useState('');
 
+  // Refs de navegação entre campos
   const scrollViewRef = useRef(null);
   const buyerEmailRef = useRef(null);
   const buyerPhoneRef = useRef(null);
   const buyerPasswordRef = useRef(null);
   const staffPasswordRef = useRef(null);
+
+  // Refs de layout para centralizar o campo focado
+  const scrollViewHeightRef = useRef(0);
+  const wrapperYRef = useRef(0);
+  const cardYRef = useRef(0);
+  const fieldYRef = useRef({});
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener('keyboardDidShow', () => setKeyboardOpen(true));
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => setKeyboardOpen(false));
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   const resetBuyerFields = () => {
     setBuyerName('');
@@ -96,10 +114,21 @@ export default function AuthScreen({ onLoginSuccess }) {
     resetBuyerFields();
   };
 
-  const scrollToForm = () => {
+  const registerFieldY = (key) => (e) => {
+    fieldYRef.current[key] = e.nativeEvent.layout.y;
+  };
+
+  const scrollToField = (key) => {
     setTimeout(() => {
-      scrollViewRef.current?.scrollToEnd({ animated: true });
-    }, 120);
+      const fieldY = fieldYRef.current[key];
+      if (fieldY === undefined) return;
+
+      const absoluteY = wrapperYRef.current + cardYRef.current + fieldY;
+      const visibleHeight = scrollViewHeightRef.current || 420;
+      const targetY = Math.max(0, absoluteY - visibleHeight / 2 + 24);
+
+      scrollViewRef.current?.scrollTo({ y: targetY, animated: true });
+    }, 180);
   };
 
   const handleBuyerSubmit = async () => {
@@ -236,7 +265,7 @@ export default function AuthScreen({ onLoginSuccess }) {
     try {
       const user = await api.login(emailClean, passClean);
       if (user.role === 'BUYER') {
-        const msg = 'Esta conta é de comprador. Use a aba "Sou apoiador" ';
+        const msg = 'Esta conta é de comprador. Use a aba "Sou apoiador"';
         setStaffErrorMsg(msg);
         notifyAlert('Perfil inválido', msg);
         return;
@@ -271,28 +300,25 @@ export default function AuthScreen({ onLoginSuccess }) {
         <ScrollView
           ref={scrollViewRef}
           style={styles.container}
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            keyboardOpen && { paddingBottom: 160 },
+          ]}
+          onLayout={(e) => {
+            scrollViewHeightRef.current = e.nativeEvent.layout.height;
+          }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.contentWrapper}>
+          <View
+            style={styles.contentWrapper}
+            onLayout={(e) => {
+              wrapperYRef.current = e.nativeEvent.layout.y;
+            }}
+          >
             {/* 1. Cabeçalho da marca Paelito */}
             <View style={styles.headerCenter}>
-              <View style={styles.topBadgesRow}>
-                <View style={styles.editionPill}>
-                  <View style={styles.redDot} />
-                  <Text style={styles.editionPillText}>12ª edição solidária</Text>
-                </View>
-                <View style={styles.abadeusPill}>
-                  <Image source={ABADEUS_LOGO} style={styles.abadeusLogo} resizeMode="contain" />
-                </View>
-              </View>
-
               <Image source={LOGO_PAELITO} style={styles.loginLogo} resizeMode="contain" />
-
-              <Text style={styles.heroSubtitle}>
-                Mais que uma paella, uma boa causa para aquecer corações!
-              </Text>
             </View>
 
             {/* 2. Seletor de perfil: apoiador vs equipe ABADEUS */}
@@ -328,19 +354,20 @@ export default function AuthScreen({ onLoginSuccess }) {
 
             {/* 3A. Visão do apoiador / comprador */}
             {mode === 'BUYER' ? (
-              <View style={styles.formCard}>
+              <View
+                style={styles.formCard}
+                onLayout={(e) => {
+                  cardYRef.current = e.nativeEvent.layout.y;
+                }}
+              >
                 <View style={styles.cardHeaderRow}>
-                  <View style={{ flex: 1, marginRight: 8 }}>
+                  <View style={{ flex: 1 }}>
                     <Text style={styles.cardOverline}>
                       {buyerAuthMode === 'LOGIN' ? 'Acesso do apoiador' : 'Novo cadastro solidário'}
                     </Text>
                     <Text style={styles.cardTitle}>
                       {buyerAuthMode === 'LOGIN' ? 'Garanta sua paella' : 'Criar minha conta'}
                     </Text>
-                  </View>
-                  <View style={styles.pixFastBadge}>
-                    <Ionicons name="flash" size={12} color={COLORS.mediterraneo} />
-                    <Text style={styles.pixFastText}>Pix + QR Code</Text>
                   </View>
                 </View>
 
@@ -381,7 +408,7 @@ export default function AuthScreen({ onLoginSuccess }) {
                 </View>
 
                 {buyerAuthMode === 'REGISTER' && (
-                  <>
+                  <View onLayout={registerFieldY('buyerName')}>
                     <Text style={styles.inputLabel}>Nome completo</Text>
                     <TextInput
                       style={styles.input}
@@ -394,41 +421,43 @@ export default function AuthScreen({ onLoginSuccess }) {
                       autoCapitalize="words"
                       placeholder="Digite seu nome completo"
                       placeholderTextColor={COLORS.cinzaTexto}
-                      onFocus={scrollToForm}
+                      onFocus={() => scrollToField('buyerName')}
                       returnKeyType="next"
-                      blurOnSubmit={false}
+                      submitBehavior="submit"
                       onSubmitEditing={() => buyerEmailRef.current?.focus()}
                     />
-                  </>
+                  </View>
                 )}
 
-                <Text style={styles.inputLabel}>E-mail para recibo e QR Code</Text>
-                <TextInput
-                  ref={buyerEmailRef}
-                  style={styles.input}
-                  value={buyerEmail}
-                  onChangeText={(text) => {
-                    setBuyerEmail(text.replace(/\s/g, ''));
-                    if (buyerErrorMsg) setBuyerErrorMsg('');
-                  }}
-                  maxLength={100}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  placeholder="seu@email.com"
-                  placeholderTextColor={COLORS.cinzaTexto}
-                  onFocus={scrollToForm}
-                  returnKeyType="next"
-                  blurOnSubmit={false}
-                  onSubmitEditing={() =>
-                    buyerAuthMode === 'REGISTER'
-                      ? buyerPhoneRef.current?.focus()
-                      : buyerPasswordRef.current?.focus()
-                  }
-                />
+                <View onLayout={registerFieldY('buyerEmail')}>
+                  <Text style={styles.inputLabel}>E-mail para recibo e QR Code</Text>
+                  <TextInput
+                    ref={buyerEmailRef}
+                    style={styles.input}
+                    value={buyerEmail}
+                    onChangeText={(text) => {
+                      setBuyerEmail(text.replace(/\s/g, ''));
+                      if (buyerErrorMsg) setBuyerErrorMsg('');
+                    }}
+                    maxLength={100}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    placeholder="seu@email.com"
+                    placeholderTextColor={COLORS.cinzaTexto}
+                    onFocus={() => scrollToField('buyerEmail')}
+                    returnKeyType="next"
+                    submitBehavior="submit"
+                    onSubmitEditing={() =>
+                      buyerAuthMode === 'REGISTER'
+                        ? buyerPhoneRef.current?.focus()
+                        : buyerPasswordRef.current?.focus()
+                    }
+                  />
+                </View>
 
                 {buyerAuthMode === 'REGISTER' && (
-                  <>
+                  <View onLayout={registerFieldY('buyerPhone')}>
                     <Text style={styles.inputLabel}>WhatsApp (aviso de pedido pronto)</Text>
                     <TextInput
                       ref={buyerPhoneRef}
@@ -442,46 +471,50 @@ export default function AuthScreen({ onLoginSuccess }) {
                       keyboardType="phone-pad"
                       placeholder="(48) 99999-9999"
                       placeholderTextColor={COLORS.cinzaTexto}
-                      onFocus={scrollToForm}
+                      onFocus={() => scrollToField('buyerPhone')}
                       returnKeyType="next"
-                      blurOnSubmit={false}
+                      submitBehavior="submit"
                       onSubmitEditing={() => buyerPasswordRef.current?.focus()}
                     />
-                  </>
+                  </View>
                 )}
 
-                <Text style={styles.inputLabel}>Senha</Text>
-                <View style={styles.passwordInputWrap}>
-                  <TextInput
-                    ref={buyerPasswordRef}
-                    style={styles.passwordInput}
-                    value={buyerPassword}
-                    onChangeText={(text) => {
-                      setBuyerPassword(text);
-                      if (buyerErrorMsg) setBuyerErrorMsg('');
-                    }}
-                    maxLength={64}
-                    secureTextEntry={!showBuyerPassword}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    placeholder={
-                      buyerAuthMode === 'REGISTER' ? 'Mínimo de 6 caracteres' : 'Digite sua senha'
-                    }
-                    placeholderTextColor={COLORS.cinzaTexto}
-                    onFocus={scrollToForm}
-                    returnKeyType="done"
-                    onSubmitEditing={handleBuyerSubmit}
-                  />
-                  <TouchableOpacity
-                    style={styles.eyeBtn}
-                    onPress={() => setShowBuyerPassword((prev) => !prev)}
-                  >
-                    <Feather
-                      name={showBuyerPassword ? 'eye-off' : 'eye'}
-                      size={18}
-                      color={COLORS.cinzaTexto}
+                <View onLayout={registerFieldY('buyerPassword')}>
+                  <Text style={styles.inputLabel}>Senha</Text>
+                  <View style={styles.passwordInputWrap}>
+                    <TextInput
+                      ref={buyerPasswordRef}
+                      style={styles.passwordInput}
+                      value={buyerPassword}
+                      onChangeText={(text) => {
+                        setBuyerPassword(text);
+                        if (buyerErrorMsg) setBuyerErrorMsg('');
+                      }}
+                      maxLength={64}
+                      secureTextEntry={!showBuyerPassword}
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      placeholder={
+                        buyerAuthMode === 'REGISTER'
+                          ? 'Mínimo de 6 caracteres'
+                          : 'Digite sua senha'
+                      }
+                      placeholderTextColor={COLORS.cinzaTexto}
+                      onFocus={() => scrollToField('buyerPassword')}
+                      returnKeyType="done"
+                      onSubmitEditing={handleBuyerSubmit}
                     />
-                  </TouchableOpacity>
+                    <TouchableOpacity
+                      style={styles.eyeBtn}
+                      onPress={() => setShowBuyerPassword((prev) => !prev)}
+                    >
+                      <Feather
+                        name={showBuyerPassword ? 'eye-off' : 'eye'}
+                        size={18}
+                        color={COLORS.cinzaTexto}
+                      />
+                    </TouchableOpacity>
+                  </View>
                 </View>
 
                 {!!buyerErrorMsg && (
@@ -513,13 +546,19 @@ export default function AuthScreen({ onLoginSuccess }) {
                 <View style={styles.lgpdRow}>
                   <Feather name="lock" size={11} color={COLORS.cinzaTexto} />
                   <Text style={styles.lgpdText}>
-                    LGPD: seus dados são usados apenas para emissão do comprovante e retirada.
+                    LGPD: seus dados são usados apenas para emissão do comprovante e retirada do
+                    pedido
                   </Text>
                 </View>
               </View>
             ) : (
               /* 3B. Visão da equipe (admin, voluntário, parceiro) */
-              <View style={styles.formCard}>
+              <View
+                style={styles.formCard}
+                onLayout={(e) => {
+                  cardYRef.current = e.nativeEvent.layout.y;
+                }}
+              >
                 <View style={styles.cardHeaderRow}>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.cardOverline, { color: COLORS.mediterraneo }]}>
@@ -530,60 +569,64 @@ export default function AuthScreen({ onLoginSuccess }) {
                 </View>
 
                 <Text style={styles.cardDesc}>
-                  Exclusivo para coordenação, voluntários do check-in expresso e parceiros cadastrados
-                  pela organização
+                  Exclusivo para coordenação, voluntários do check-in expresso e parceiros
+                  cadastrados pela organização
                 </Text>
 
-                <Text style={styles.inputLabel}>E-mail institucional/operador</Text>
-                <TextInput
-                  style={styles.input}
-                  value={staffEmail}
-                  onChangeText={(text) => {
-                    setStaffEmail(text.replace(/\s/g, ''));
-                    if (staffErrorMsg) setStaffErrorMsg('');
-                  }}
-                  maxLength={100}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  placeholder="operador@abadeus.com.br"
-                  placeholderTextColor={COLORS.cinzaTexto}
-                  onFocus={scrollToForm}
-                  returnKeyType="next"
-                  blurOnSubmit={false}
-                  onSubmitEditing={() => staffPasswordRef.current?.focus()}
-                />
-
-                <Text style={styles.inputLabel}>Código/senha de acesso</Text>
-                <View style={styles.passwordInputWrap}>
+                <View onLayout={registerFieldY('staffEmail')}>
+                  <Text style={styles.inputLabel}>E-mail institucional/operador</Text>
                   <TextInput
-                    ref={staffPasswordRef}
-                    style={styles.passwordInput}
-                    value={staffPassword}
+                    style={styles.input}
+                    value={staffEmail}
                     onChangeText={(text) => {
-                      setStaffPassword(text);
+                      setStaffEmail(text.replace(/\s/g, ''));
                       if (staffErrorMsg) setStaffErrorMsg('');
                     }}
-                    maxLength={64}
-                    secureTextEntry={!showPassword}
+                    maxLength={100}
+                    keyboardType="email-address"
                     autoCapitalize="none"
                     autoCorrect={false}
-                    placeholder="Digite sua senha"
+                    placeholder="operador@abadeus.com.br"
                     placeholderTextColor={COLORS.cinzaTexto}
-                    onFocus={scrollToForm}
-                    returnKeyType="done"
-                    onSubmitEditing={handleStaffLogin}
+                    onFocus={() => scrollToField('staffEmail')}
+                    returnKeyType="next"
+                    submitBehavior="submit"
+                    onSubmitEditing={() => staffPasswordRef.current?.focus()}
                   />
-                  <TouchableOpacity
-                    style={styles.eyeBtn}
-                    onPress={() => setShowPassword((prev) => !prev)}
-                  >
-                    <Feather
-                      name={showPassword ? 'eye-off' : 'eye'}
-                      size={18}
-                      color={COLORS.cinzaTexto}
+                </View>
+
+                <View onLayout={registerFieldY('staffPassword')}>
+                  <Text style={styles.inputLabel}>Código/senha de acesso</Text>
+                  <View style={styles.passwordInputWrap}>
+                    <TextInput
+                      ref={staffPasswordRef}
+                      style={styles.passwordInput}
+                      value={staffPassword}
+                      onChangeText={(text) => {
+                        setStaffPassword(text);
+                        if (staffErrorMsg) setStaffErrorMsg('');
+                      }}
+                      maxLength={64}
+                      secureTextEntry={!showPassword}
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      placeholder="Digite sua senha"
+                      placeholderTextColor={COLORS.cinzaTexto}
+                      onFocus={() => scrollToField('staffPassword')}
+                      returnKeyType="done"
+                      onSubmitEditing={handleStaffLogin}
                     />
-                  </TouchableOpacity>
+                    <TouchableOpacity
+                      style={styles.eyeBtn}
+                      onPress={() => setShowPassword((prev) => !prev)}
+                    >
+                      <Feather
+                        name={showPassword ? 'eye-off' : 'eye'}
+                        size={18}
+                        color={COLORS.cinzaTexto}
+                      />
+                    </TouchableOpacity>
+                  </View>
                 </View>
 
                 {!!staffErrorMsg && (
@@ -610,17 +653,13 @@ export default function AuthScreen({ onLoginSuccess }) {
               </View>
             )}
 
-            {/* 4. Rodapé informativo do evento */}
-            <View style={styles.eventFooterCard}>
-              <View style={styles.footerIconBox}>
-                <Feather name="calendar" size={18} color={COLORS.tomate} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.footerEventTitle}>Sábado, 28 de novembro • 11h30 às 14h30</Text>
-                <Text style={styles.footerEventSub}>
-                  Drive-thru expresso e salão • Sede ABADEUS (Cristo Redentor, Criciúma/SC)
-                </Text>
-              </View>
+            {/* 4. Rodapé institucional ABADEUS */}
+            <View style={styles.abadeusFooter}>
+              <Image
+                source={ABADEUS_LOGO}
+                style={styles.abadeusFooterLogo}
+                resizeMode="contain"
+              />
             </View>
           </View>
         </ScrollView>
@@ -632,7 +671,7 @@ export default function AuthScreen({ onLoginSuccess }) {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: COLORS.creme },
   container: { flex: 1, backgroundColor: COLORS.creme },
-  scrollContent: { flexGrow: 1, paddingHorizontal: 18, paddingTop: 18, paddingBottom: 60 },
+  scrollContent: { flexGrow: 1, paddingHorizontal: 18, paddingTop: 24, paddingBottom: 40 },
   contentWrapper: {
     width: '100%',
     maxWidth: 480,
@@ -640,59 +679,11 @@ const styles = StyleSheet.create({
   },
   headerCenter: {
     alignItems: 'center',
-    marginBottom: 18,
-  },
-  topBadgesRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 12,
-  },
-  editionPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.branco,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: '#EADBC0',
-  },
-  redDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: COLORS.tomate,
-    marginRight: 6,
-  },
-  editionPillText: {
-    fontSize: 10,
-    fontFamily: FONTS.bodySemiBold,
-    color: COLORS.preto,
-  },
-  abadeusPill: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#FDE8B2',
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 20,
-  },
-  abadeusLogo: {
-    width: 72,
-    height: 18,
+    marginBottom: 20,
   },
   loginLogo: {
     width: 210,
     height: 110,
-    marginVertical: 4,
-  },
-  heroSubtitle: {
-    fontSize: 12,
-    fontFamily: FONTS.bodyRegular,
-    color: COLORS.cinzaTexto,
-    textAlign: 'center',
-    lineHeight: 18,
-    paddingHorizontal: 12,
   },
   modeSwitchContainer: {
     flexDirection: 'row',
@@ -720,8 +711,12 @@ const styles = StyleSheet.create({
   },
   modeTabText: {
     fontSize: 13,
+    lineHeight: 16,
     fontFamily: FONTS.bodySemiBold,
     color: COLORS.preto,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+    marginTop: 1,
   },
   modeTabTextActive: {
     color: COLORS.branco,
@@ -730,7 +725,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.branco,
     borderRadius: 20,
     padding: 18,
-    marginBottom: 16,
+    marginBottom: 12,
     borderWidth: 1,
     borderColor: '#EADBC0',
     elevation: 3,
@@ -752,20 +747,6 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.headingExtraBold,
     color: COLORS.preto,
     lineHeight: 28,
-  },
-  pixFastBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#E6F2F8',
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 10,
-    gap: 4,
-  },
-  pixFastText: {
-    fontSize: 10,
-    fontFamily: FONTS.bodySemiBold,
-    color: COLORS.mediterraneo,
   },
   subToggleRow: {
     flexDirection: 'row',
@@ -790,6 +771,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: FONTS.bodyMedium,
     color: COLORS.cinzaTexto,
+    includeFontPadding: false,
   },
   subToggleTextActive: {
     fontFamily: FONTS.bodyBold,
@@ -880,7 +862,11 @@ const styles = StyleSheet.create({
   primaryBuyerBtnText: {
     color: COLORS.branco,
     fontSize: 14,
+    lineHeight: 18,
     fontFamily: FONTS.bodyBold,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+    marginTop: 1,
   },
   lgpdRow: {
     flexDirection: 'row',
@@ -895,33 +881,15 @@ const styles = StyleSheet.create({
     color: COLORS.cinzaTexto,
     lineHeight: 14,
   },
-  eventFooterCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FDF1D6',
-    borderRadius: 16,
-    padding: 14,
-    gap: 12,
-    borderWidth: 1,
-    borderColor: '#F3DFB3',
-  },
-  footerIconBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
-    backgroundColor: COLORS.branco,
+  abadeusFooter: {
     alignItems: 'center',
     justifyContent: 'center',
+    marginTop: 12,
+    marginBottom: 8,
   },
-  footerEventTitle: {
-    fontSize: 12,
-    fontFamily: FONTS.bodyBold,
-    color: COLORS.preto,
-  },
-  footerEventSub: {
-    fontSize: 11,
-    fontFamily: FONTS.bodyRegular,
-    color: COLORS.cinzaTexto,
-    marginTop: 2,
+  abadeusFooterLogo: {
+    width: 115,
+    height: 36,
+    opacity: 0.85,
   },
 });

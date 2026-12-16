@@ -5,44 +5,30 @@ import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/fonts';
 
 const LOGO_HORIZONTAL = require('../../assets/images/logo-horizontal.png');
-const ABADEUS_LOGO = require('../../assets/images/logo-abadeus.png');
 
 export default function AdminTopBar({ user, onLogout }) {
+  const firstName = user?.name ? user.name.trim().split(/\s+/)[0] : 'Coordenação';
+
   return (
     <View style={styles.container}>
-      {/* Linha Superior: Logos + Badge Ao Vivo + Sair */}
+      {/* Linha Superior: Logo Paelito + Sair */}
       <View style={styles.topRow}>
-        <View style={styles.brandGroup}>
-          <Image source={LOGO_HORIZONTAL} style={styles.brandLogo} resizeMode="contain" />
-          <View style={styles.abadeusTag}>
-            <Image source={ABADEUS_LOGO} style={styles.abadeusLogo} resizeMode="contain" />
-          </View>
-        </View>
+        <Image source={LOGO_HORIZONTAL} style={styles.brandLogo} resizeMode="contain" />
 
-        <View style={styles.rightActions}>
-          <View style={styles.livePill}>
-            <View style={styles.liveDot} />
-            <Text style={styles.liveText}>Ao vivo</Text>
-          </View>
-
-          <TouchableOpacity style={styles.logoutBtn} onPress={onLogout}>
-            <Feather name="log-out" size={16} color={COLORS.preto} />
-          </TouchableOpacity>
-        </View>
+        <TouchableOpacity style={styles.logoutBtn} onPress={onLogout}>
+          <Feather name="log-out" size={16} color={COLORS.preto} />
+        </TouchableOpacity>
       </View>
 
       {/* Linha de Saudação + Botão Relatório */}
       <View style={styles.greetingRow}>
         <View style={{ flex: 1 }}>
           <Text style={styles.greetingTitle} numberOfLines={1}>
-            Olá, {user?.name || 'Coordenação'}
+            Olá, {firstName}
           </Text>
-          <View style={styles.subStatusRow}>
-            <Text style={styles.editionSub}>12ª Edição Paelito • Sábado, 28/Nov</Text>
-            <View style={styles.activeOpWrap}>
-              <View style={styles.greenDot} />
-              <Text style={styles.activeOpText}>Operação Ativa</Text>
-            </View>
+          <View style={styles.activeOpWrap}>
+            <View style={styles.greenDot} />
+            <Text style={styles.activeOpText}>Operação ativa</Text>
           </View>
         </View>
 
@@ -73,53 +59,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
-  },
-  brandGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+    marginBottom: 10,
   },
   brandLogo: {
     width: 112,
     height: 32,
-  },
-  abadeusTag: {
-    backgroundColor: '#FDE8B2',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  abadeusLogo: {
-    width: 56,
-    height: 15,
-  },
-  rightActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  livePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#E8F5E9',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 14,
-    gap: 5,
-  },
-  liveDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#2E7D32',
-  },
-  liveText: {
-    fontSize: 10,
-    fontFamily: FONTS.bodyBold,
-    color: '#2E7D32',
   },
   logoutBtn: {
     width: 32,
@@ -143,22 +87,11 @@ const styles = StyleSheet.create({
     color: COLORS.preto,
     lineHeight: 26,
   },
-  subStatusRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 2,
-  },
-  editionSub: {
-    fontSize: 11,
-    fontFamily: FONTS.bodyMedium,
-    color: COLORS.cinzaTexto,
-  },
   activeOpWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
+    marginTop: 2,
   },
   greenDot: {
     width: 6,
@@ -168,8 +101,11 @@ const styles = StyleSheet.create({
   },
   activeOpText: {
     fontSize: 11,
+    lineHeight: 14,
     fontFamily: FONTS.bodySemiBold,
     color: '#2E7D32',
+    includeFontPadding: false,
+    marginTop: 1,
   },
   reportBtn: {
     flexDirection: 'row',
@@ -180,11 +116,15 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#D0E2E8',
-    gap: 5,
+    gap: 6,
   },
   reportBtnText: {
     fontSize: 11,
+    lineHeight: 14,
     fontFamily: FONTS.bodyBold,
     color: COLORS.mediterraneo,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+    marginTop: 1,
   },
 });

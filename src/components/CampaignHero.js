@@ -7,20 +7,9 @@ import { FONTS } from '../theme/fonts';
 export default function CampaignHero({ onOrderPress }) {
   return (
     <View>
-      {/* Tags da edição */}
-      <View style={styles.heroHeaderRow}>
-        <View style={styles.editionPill}>
-          <View style={styles.redDot} />
-          <Text style={styles.editionPillText}>12ª edição solidária</Text>
-        </View>
-        <View style={styles.abadeusPill}>
-          <Text style={styles.abadeusPillText}>ABADEUS</Text>
-        </View>
-      </View>
-
       <Text style={styles.heroTitle}>Sabor que transforma</Text>
       <Text style={styles.heroSubtitle}>
-        Paella feita para compartilhar. Mais que uma paella, uma boa causa para aquecer corações!
+        Paella feita para compartilhar - mais que uma paella, uma boa causa para aquecer corações!
       </Text>
 
       {/* Card principal com foto */}
@@ -53,7 +42,7 @@ export default function CampaignHero({ onOrderPress }) {
         </View>
       </View>
 
-      {/* Bloco causa com propósito real */}
+      {/* Bloco */}
       <View style={styles.causeCard}>
         <View style={styles.causeTopRow}>
           <View style={styles.causeIconCircle}>
@@ -141,41 +130,12 @@ export default function CampaignHero({ onOrderPress }) {
 }
 
 const styles = StyleSheet.create({
-  heroHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 14,
-    marginBottom: 10,
-  },
-  editionPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.branco,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 20,
-  },
-  redDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: COLORS.tomate,
-    marginRight: 6,
-  },
-  editionPillText: { fontSize: 10, fontFamily: FONTS.bodySemiBold, color: COLORS.preto },
-  abadeusPill: {
-    backgroundColor: '#FDE8B2',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 20,
-  },
-  abadeusPillText: { fontSize: 10, fontFamily: FONTS.bodyBold, color: '#8B5E08' },
   heroTitle: {
     fontSize: 30,
     fontFamily: FONTS.headingExtraBold,
     color: COLORS.tomate,
     lineHeight: 36,
+    marginTop: 14,
     marginBottom: 4,
   },
   heroSubtitle: {
@@ -246,13 +206,22 @@ const styles = StyleSheet.create({
   heroCtaButton: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: COLORS.tomate,
     paddingHorizontal: 18,
     paddingVertical: 11,
     borderRadius: 24,
     gap: 6,
   },
-  heroCtaText: { color: COLORS.branco, fontFamily: FONTS.bodyBold, fontSize: 13 },
+  heroCtaText: {
+    color: COLORS.branco,
+    fontFamily: FONTS.bodyBold,
+    fontSize: 13,
+    lineHeight: 17,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+    marginTop: 1,
+  },
   causeCard: {
     backgroundColor: '#FDF1D6',
     borderRadius: 18,
@@ -339,8 +308,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  driveThruBadgeText: { color: COLORS.branco, fontSize: 10, fontFamily: FONTS.bodyBold },
+  driveThruBadgeText: {
+    color: COLORS.branco,
+    fontSize: 10,
+    lineHeight: 13,
+    fontFamily: FONTS.bodyBold,
+    includeFontPadding: false,
+    marginTop: 1,
+  },
   infoCard: {
     flexDirection: 'row',
     backgroundColor: COLORS.branco,

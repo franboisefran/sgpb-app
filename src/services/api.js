@@ -1,13 +1,5 @@
-import { Platform } from 'react-native';
-
-// Troque pelo IP local da sua máquina (rode `hostname -I` no Linux)
-// Se estiver testando no navegador (--web), usa localhost automaticamente
-const LOCAL_IP = '192.168.1.15';
-
 export const API_BASE_URL =
-  Platform.OS === 'web'
-    ? 'http://localhost:8080/api'
-    : `http://${LOCAL_IP}:8080/api`;
+  process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8080/api';
 
 async function request(path, options = {}) {
   const controller = new AbortController();

@@ -14,7 +14,7 @@ export default function ProductCard({ item, onAdd }) {
         />
 
         {item.topLeftBadge && (
-          <View style={[styles.badgeTopLeft, { backgroundColor: item.topLeftBadge.bg }]}>
+          <View style={[styles.badgeBase, styles.badgeTopLeft, { backgroundColor: item.topLeftBadge.bg }]}>
             <Text style={[styles.badgeText, { color: item.topLeftBadge.color }]}>
               {item.topLeftBadge.text}
             </Text>
@@ -22,7 +22,7 @@ export default function ProductCard({ item, onAdd }) {
         )}
 
         {item.topRightBadge && (
-          <View style={[styles.badgeTopRight, { backgroundColor: item.topRightBadge.bg }]}>
+          <View style={[styles.badgeBase, styles.badgeTopRight, { backgroundColor: item.topRightBadge.bg }]}>
             <Text style={[styles.badgeText, { color: item.topRightBadge.color }]}>
               {item.topRightBadge.text}
             </Text>
@@ -30,7 +30,7 @@ export default function ProductCard({ item, onAdd }) {
         )}
 
         {item.bottomRightBadge && (
-          <View style={[styles.badgeBottomRight, { backgroundColor: item.bottomRightBadge.bg }]}>
+          <View style={[styles.badgeBase, styles.badgeBottomRight, { backgroundColor: item.bottomRightBadge.bg }]}>
             <Text style={[styles.badgeText, { color: item.bottomRightBadge.color }]}>
               {item.bottomRightBadge.text}
             </Text>
@@ -73,31 +73,25 @@ const styles = StyleSheet.create({
   },
   productImageContainer: { height: 170, position: 'relative' },
   productImage: { width: '100%', height: '100%' },
-  badgeTopLeft: {
+  badgeBase: {
     position: 'absolute',
-    top: 10,
-    left: 10,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  badgeTopRight: {
-    position: 'absolute',
-    top: 10,
-    right: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 14,
+  badgeTopLeft: { top: 10, left: 10 },
+  badgeTopRight: { top: 10, right: 10 },
+  badgeBottomRight: { bottom: 10, right: 10 },
+  badgeText: {
+    fontSize: 10,
+    lineHeight: 13,
+    fontFamily: FONTS.bodyBold,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+    marginTop: 1,
   },
-  badgeBottomRight: {
-    position: 'absolute',
-    bottom: 10,
-    right: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 14,
-  },
-  badgeText: { fontSize: 10, fontFamily: FONTS.bodyBold },
   productBody: { padding: 14 },
   titlePriceRow: {
     flexDirection: 'row',
@@ -127,13 +121,31 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   footerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  perksRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  perkText: { fontSize: 11, color: COLORS.cinzaTexto, fontFamily: FONTS.bodyMedium },
+  perksRow: { flexDirection: 'row', alignItems: 'center', gap: 5, flex: 1, marginRight: 8 },
+  perkText: {
+    fontSize: 11,
+    lineHeight: 15,
+    color: COLORS.cinzaTexto,
+    fontFamily: FONTS.bodyMedium,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+    marginTop: 1,
+  },
   addBtn: {
     backgroundColor: COLORS.tomate,
     paddingHorizontal: 16,
     paddingVertical: 9,
     borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  addBtnText: { color: COLORS.branco, fontSize: 12, fontFamily: FONTS.bodyBold },
+  addBtnText: {
+    color: COLORS.branco,
+    fontSize: 12,
+    lineHeight: 16,
+    fontFamily: FONTS.bodyBold,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+    marginTop: 1,
+  },
 });

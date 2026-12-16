@@ -65,7 +65,7 @@ const PAELLA_GROUPS = [
 const COMBO_GROUP = {
   title: 'Combo Paelito',
   desc: 'Porção individual + 4 minichurros artesanais + refrigerante lata ou água grátis',
-  badge: { text: '+ Refri grátis', bg: COLORS.mediterraneo, color: COLORS.branco },
+  badge: { text: '+ Refri ou água grátis', bg: COLORS.mediterraneo, color: COLORS.branco },
   image: 'https://images.unsplash.com/photo-1624371414361-e670edf4898d?w=900',
   itemIds: [10, 11, 12],
 };
@@ -82,7 +82,7 @@ export default function CatalogCheckoutScreen({
   onOrderFinished,
   scrollToSummaryTrigger,
 }) {
-  const [includeDonation, setIncludeDonation] = useState(true);
+  const [includeDonation, setIncludeDonation] = useState(false);
   const [fullName, setFullName] = useState(user?.name || 'Cliente');
   const [email, setEmail] = useState(user?.email || 'cliente@email.com');
   const [whatsapp, setWhatsapp] = useState(user?.phone || '(48) 99842-1082');
@@ -94,7 +94,6 @@ export default function CatalogCheckoutScreen({
   const summaryYRef = useRef(0);
   const pendingScrollRef = useRef(false);
 
-  // Mescla os dados reais da API (preço, estoque, ativo) com os labels visuais do catálogo
   const mergedCatalog = CHECKOUT_CATALOG.map((base) => {
     const fromApi = apiProducts.find((p) => Number(p.id) === base.id);
     if (!fromApi) return { ...base, stockLimit: 100, isActive: true };
@@ -107,7 +106,6 @@ export default function CatalogCheckoutScreen({
     };
   });
 
-  // Produtos extras criados pelo Admin via painel
   const extraProducts = apiProducts
     .filter((p) => Number(p.id) > 17)
     .map((p) => ({
@@ -155,7 +153,6 @@ export default function CatalogCheckoutScreen({
   const donationAmount = includeDonation ? 5.0 : 0.0;
   const grandTotal = productsTotal + donationAmount;
 
-  // Passo A: Cria o pedido na API como PENDING (reserva estoque por 15 min)
   const handleCreatePendingOrder = async () => {
     if (selectedItems.length === 0) {
       Alert.alert('Sacola vazia', 'Selecione pelo menos 1 item para continuar.');
@@ -191,7 +188,6 @@ export default function CatalogCheckoutScreen({
     }
   };
 
-  // Passo B: Confirma pagamento na API (idempotente) -> libera status PAID + QR Code
   const handleConfirmPayment = async () => {
     if (!pendingOrder) return;
     setLoading(true);
@@ -299,18 +295,9 @@ export default function CatalogCheckoutScreen({
         <TouchableOpacity style={styles.backBtn} onPress={onBack}>
           <Feather name="chevron-left" size={20} color={COLORS.preto} />
         </TouchableOpacity>
-        <View style={styles.subHeaderBadge}>
-          <Ionicons name="heart" size={12} color={COLORS.tomate} />
-          <Text style={styles.subHeaderBadgeText}>100% da renda revertida para a ABADEUS</Text>
-        </View>
       </View>
 
-      <View style={styles.titleRow}>
-        <Text style={styles.mainTitle}>Escolha sua paella</Text>
-        <View style={styles.editionBadge}>
-          <Text style={styles.editionBadgeText}>Edição 2026</Text>
-        </View>
-      </View>
+      <Text style={styles.mainTitle}>Escolha sua paella</Text>
       <Text style={styles.subtitle}>
         Ingredientes frescos preparados pelos voluntários da cozinha solidária
       </Text>
@@ -351,10 +338,9 @@ export default function CatalogCheckoutScreen({
         );
       })}
 
-      {/* Combos */}
+      {/* Combo Paelito */}
       <View style={styles.catalogSectionHeader}>
-        <Text style={styles.catalogSectionTitle}>Combos Paelito</Text>
-        <Text style={styles.catalogSectionCount}>Refri ou água grátis</Text>
+        <Text style={styles.catalogSectionTitle}>Combo Paelito</Text>
       </View>
 
       <View
@@ -416,33 +402,48 @@ export default function CatalogCheckoutScreen({
         </>
       )}
 
-      {/* Doação pedagógica ABADEUS */}
+      {/* Doação pedagógica ABADEUS — card interativo no padrão de pedido */}
+      <View style={styles.catalogSectionHeader}>
+        <Text style={styles.catalogSectionTitle}>Contribuição opcional</Text>
+        <Text style={styles.catalogSectionCount}>Kit escolar infantil</Text>
+      </View>
+
       <TouchableOpacity
         style={[styles.donationCard, includeDonation && styles.donationCardActive]}
         onPress={() => !pendingOrder && setIncludeDonation(!includeDonation)}
         activeOpacity={0.85}
       >
-        <View style={styles.donationIconCircle}>
-          <Ionicons name="school" size={20} color="#8B5E08" />
+        <View style={styles.donationTopRow}>
+          <View style={styles.donationIconCircle}>
+            <Ionicons name="school" size={20} color="#8B5E08" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <View style={styles.donationTitleRow}>
+              <Text style={styles.donationTitle}>Doação pedagógica ABADEUS</Text>
+            </View>
+            <Text style={styles.donationSub}>
+              Adicione 1 kit escolar infantil ao seu pedido para apoiar as oficinas da instituição
+            </Text>
+          </View>
         </View>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.donationTitle}>Doação pedagógica ABADEUS</Text>
-          <Text style={styles.donationSub}>Apoie com 1 kit escolar infantil (+ R$ 5,00)</Text>
-        </View>
-        <View style={[styles.donationPill, !includeDonation && styles.donationPillOff]}>
-          <Ionicons
-            name={includeDonation ? 'checkmark-circle' : 'add-circle-outline'}
-            size={14}
-            color={includeDonation ? COLORS.branco : COLORS.cinzaTexto}
-          />
-          <Text
-            style={[
-              styles.donationPillText,
-              !includeDonation && { color: COLORS.cinzaTexto },
-            ]}
-          >
-            {includeDonation ? 'Incluso' : 'Adicionar'}
-          </Text>
+
+        <View style={styles.donationFooterRow}>
+          <Text style={styles.donationPrice}>+ R$ 5,00</Text>
+          <View style={[styles.donationBtn, includeDonation && styles.donationBtnActive]}>
+            <Ionicons
+              name={includeDonation ? 'checkmark-circle' : 'add-circle-outline'}
+              size={15}
+              color={includeDonation ? COLORS.branco : COLORS.tomate}
+            />
+            <Text
+              style={[
+                styles.donationBtnText,
+                includeDonation && styles.donationBtnTextActive,
+              ]}
+            >
+              {includeDonation ? 'Adicionado' : 'Adicionar ao pedido'}
+            </Text>
+          </View>
         </View>
       </TouchableOpacity>
 
@@ -503,29 +504,33 @@ export default function CatalogCheckoutScreen({
         }}
       >
         <View style={styles.summaryHeader}>
+          <Feather name="shopping-bag" size={17} color={COLORS.tomate} />
           <Text style={styles.sectionTitle}>Resumo do pedido</Text>
-          <View style={styles.pavilionBadge}>
-            <Text style={styles.pavilionBadgeText}>Retirada no pavilhão</Text>
-          </View>
         </View>
 
         {selectedItems.length === 0 ? (
-          <Text style={styles.emptySummaryText}>Nenhum item selecionado ainda.</Text>
+          <View style={styles.emptySummaryBox}>
+            <Text style={styles.emptySummaryText}>
+              Nenhum item selecionado ainda. Escolha suas porções acima para montar o pedido.
+            </Text>
+          </View>
         ) : (
-          selectedItems.map((item) => {
-            const qty = quantities[item.id] || 0;
-            const sub = item.price * qty;
-            return (
-              <View key={item.id} style={styles.summaryLine}>
-                <Text style={styles.summaryItemText}>
-                  {item.name} (x{qty})
-                </Text>
-                <Text style={styles.summaryItemValue}>
-                  R$ {sub.toFixed(2).replace('.', ',')}
-                </Text>
-              </View>
-            );
-          })
+          <View style={styles.summaryList}>
+            {selectedItems.map((item) => {
+              const qty = quantities[item.id] || 0;
+              const sub = item.price * qty;
+              return (
+                <View key={item.id} style={styles.summaryLine}>
+                  <Text style={styles.summaryItemText}>
+                    {qty}x {item.name}
+                  </Text>
+                  <Text style={styles.summaryItemValue}>
+                    R$ {sub.toFixed(2).replace('.', ',')}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
         )}
 
         {includeDonation && (
@@ -550,17 +555,7 @@ export default function CatalogCheckoutScreen({
         </View>
       </View>
 
-      {/* Bloco Pix e QR Code */}
-      <PixPaymentBox
-        totalAmount={grandTotal}
-        pendingOrder={pendingOrder}
-        onCreatePendingOrder={handleCreatePendingOrder}
-        onConfirmPayment={handleConfirmPayment}
-        onPayLater={handlePayLater}
-        loading={loading}
-      />
-
-      {/* Local de retirada */}
+      {/* Local de retirada (acima do pagamento Pix) */}
       <View style={styles.pickupLocationCard}>
         <View style={styles.pickupIconBox}>
           <Feather name="map-pin" size={20} color={COLORS.tomate} />
@@ -576,19 +571,28 @@ export default function CatalogCheckoutScreen({
           </View>
         </View>
       </View>
+
+      {/* Bloco Pix e QR Code */}
+      <PixPaymentBox
+        totalAmount={grandTotal}
+        pendingOrder={pendingOrder}
+        onCreatePendingOrder={handleCreatePendingOrder}
+        onConfirmPayment={handleConfirmPayment}
+        onPayLater={handlePayLater}
+        loading={loading}
+      />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.creme },
-  scrollContent: { paddingHorizontal: 16, paddingBottom: 110 },
+  scrollContent: { paddingHorizontal: 16, paddingBottom: 24 },
   subHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     marginTop: 12,
-    marginBottom: 12,
+    marginBottom: 8,
   },
   backBtn: {
     width: 34,
@@ -597,43 +601,15 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.branco,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  subHeaderBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FDE8E6',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-    gap: 6,
-  },
-  subHeaderBadgeText: {
-    fontSize: 11,
-    fontFamily: FONTS.bodySemiBold,
-    color: COLORS.tomate,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 4,
+    borderWidth: 1,
+    borderColor: '#EADBC0',
   },
   mainTitle: {
     fontSize: 25,
     fontFamily: FONTS.headingExtraBold,
     color: COLORS.preto,
     lineHeight: 30,
-  },
-  editionBadge: {
-    backgroundColor: COLORS.acafrao,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  editionBadgeText: {
-    fontSize: 10,
-    fontFamily: FONTS.bodyBold,
-    color: COLORS.preto,
+    marginBottom: 4,
   },
   subtitle: {
     fontSize: 12,
@@ -687,12 +663,18 @@ const styles = StyleSheet.create({
     top: 10,
     left: 10,
     paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingVertical: 5,
     borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   groupBadgeText: {
     fontSize: 10,
+    lineHeight: 13,
     fontFamily: FONTS.bodyBold,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+    marginTop: 1,
   },
   groupHeader: {
     paddingHorizontal: 14,
@@ -753,11 +735,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   weightPillText: {
     fontSize: 10,
+    lineHeight: 13,
     fontFamily: FONTS.bodySemiBold,
     color: '#7A5410',
+    includeFontPadding: false,
+    marginTop: 1,
   },
   pausedPill: {
     backgroundColor: '#FDE8E6',
@@ -834,53 +821,89 @@ const styles = StyleSheet.create({
     color: COLORS.branco,
   },
   donationCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FDF1D6',
-    borderRadius: 16,
-    padding: 12,
-    marginBottom: 16,
+    backgroundColor: COLORS.branco,
+    borderRadius: 18,
+    padding: 14,
+    marginBottom: 18,
     borderWidth: 1.5,
     borderColor: '#EADBC0',
-    gap: 10,
+    elevation: 2,
   },
   donationCardActive: {
-    borderColor: COLORS.acafrao,
+    borderColor: '#2E7D32',
+    backgroundColor: '#FAFFF9',
+  },
+  donationTopRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+    marginBottom: 12,
   },
   donationIconCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: COLORS.acafrao,
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: '#FFF3D1',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  donationTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
   donationTitle: {
-    fontSize: 13,
-    fontFamily: FONTS.bodyBold,
+    fontSize: 15,
+    fontFamily: FONTS.headingExtraBold,
     color: COLORS.preto,
+    lineHeight: 20,
   },
   donationSub: {
     fontSize: 11,
     fontFamily: FONTS.bodyRegular,
     color: COLORS.cinzaTexto,
     marginTop: 2,
+    lineHeight: 16,
   },
-  donationPill: {
+  donationFooterRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: '#F3E7CE',
+  },
+  donationPrice: {
+    fontSize: 16,
+    fontFamily: FONTS.headingExtraBold,
+    color: COLORS.tomate,
+  },
+  donationBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FDE8E6',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    gap: 6,
+    borderWidth: 1,
+    borderColor: COLORS.tomate,
+  },
+  donationBtnActive: {
     backgroundColor: '#2E7D32',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 14,
-    gap: 4,
+    borderColor: '#2E7D32',
   },
-  donationPillOff: {
-    backgroundColor: COLORS.branco,
-  },
-  donationPillText: {
-    fontSize: 11,
+  donationBtnText: {
+    fontSize: 12,
+    lineHeight: 16,
     fontFamily: FONTS.bodyBold,
+    color: COLORS.tomate,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+    marginTop: 1,
+  },
+  donationBtnTextActive: {
     color: COLORS.branco,
   },
   sectionCard: {
@@ -925,35 +948,35 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     padding: 16,
     marginBottom: 16,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: '#EADBC0',
+    elevation: 2,
   },
   summaryHeader: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
     marginBottom: 12,
   },
-  pavilionBadge: {
-    backgroundColor: '#FFF3D1',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 10,
-  },
-  pavilionBadgeText: {
-    fontSize: 10,
-    fontFamily: FONTS.bodyBold,
-    color: '#8B5E08',
+  emptySummaryBox: {
+    backgroundColor: COLORS.creme,
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 6,
   },
   emptySummaryText: {
     fontSize: 12,
     fontFamily: FONTS.bodyRegular,
     color: COLORS.cinzaTexto,
-    marginBottom: 8,
+    lineHeight: 17,
+  },
+  summaryList: {
+    marginBottom: 4,
   },
   summaryLine: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: 8,
   },
   summaryItemText: {
@@ -987,14 +1010,19 @@ const styles = StyleSheet.create({
     backgroundColor: '#E8F5E9',
     alignSelf: 'flex-start',
     paddingHorizontal: 8,
-    paddingVertical: 2,
+    paddingVertical: 3,
     borderRadius: 8,
     marginTop: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   hundredDonationText: {
     fontSize: 10,
+    lineHeight: 13,
     fontFamily: FONTS.bodyBold,
     color: '#2E7D32',
+    includeFontPadding: false,
+    marginTop: 1,
   },
   totalValue: {
     fontSize: 24,
@@ -1010,6 +1038,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderColor: '#EADBC0',
+    marginBottom: 16,
   },
   pickupIconBox: {
     width: 42,
