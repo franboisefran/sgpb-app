@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Paelito App — Social Preview (1280x640)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=JetBrains+Mono:wght@600;700&family=Poppins:wght@500;600;700&display=swap"
+        rel="stylesheet"
+    />
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            background: #18181b;
+            font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+            padding: 32px;
+        }
+
+        /* Canvas GitHub Open Graph: 1280x640 */
+        #og-card {
+            width: 1280px;
+            height: 640px;
+            padding: 72px 80px;
+            background-color: #FFF5E1;
+            background-image: radial-gradient(#24242422 1.25px, transparent 1.25px);
+            background-size: 20px 20px;
+            display: grid;
+            grid-template-columns: 455px 1fr;
+            gap: 40px;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            color: #242424;
+        }
+
+        .left {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+            padding: 5px 12px;
+            background: #236A91;
+            color: #FFFFFF;
+            border: 2.5px solid #242424;
+            border-radius: 8px;
+            box-shadow: 3px 3px 0 #242424;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-box {
+            width: 54px;
+            height: 54px;
+            background: #FFFFFF;
+            border: 3px solid #242424;
+            border-radius: 12px;
+            box-shadow: 4px 4px 0 #242424;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            overflow: hidden;
+            padding: 4px;
+        }
+
+        .logo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .brand-name {
+            font-family: 'Baloo 2', sans-serif;
+            font-size: 42px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1;
+        }
+
+        .headline {
+            font-family: 'Baloo 2', sans-serif;
+            font-size: 31px;
+            font-weight: 800;
+            line-height: 1.12;
+            letter-spacing: -0.015em;
+        }
+
+        .subtitle {
+            font-size: 14.5px;
+            line-height: 1.5;
+            color: #5C5248;
+            font-weight: 500;
+        }
+
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 2px;
+        }
+
+        .badge {
+            padding: 5px 11px;
+            border: 2.5px solid #242424;
+            border-radius: 8px;
+            box-shadow: 3px 3px 0 #242424;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .b-med { background: #236A91; color: #FFFFFF; }
+        .b-tomate { background: #D83B2D; color: #FFFFFF; }
+        .b-acafrao { background: #F4B82A; color: #242424; }
+        .b-verde { background: #2E7D32; color: #FFFFFF; }
+        .b-creme { background: #F2E4C9; color: #242424; }
+
+        .repo-url {
+            margin-top: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 600;
+            color: #6E6A64;
+        }
+
+        /* Coluna direita */
+        .right {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .window {
+            width: 100%;
+            background: #FFFFFF;
+            border: 3px solid #242424;
+            border-radius: 14px;
+            box-shadow: 8px 8px 0 #242424;
+            overflow: hidden;
+        }
+
+        .window-bar {
+            height: 36px;
+            background: #FFF9F0;
+            border-bottom: 2.5px solid #242424;
+            padding: 0 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .dots {
+            display: flex;
+            gap: 7px;
+        }
+
+        .dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 999px;
+            border: 2px solid #242424;
+        }
+
+        .dot-r { background: #D83B2D; }
+        .dot-y { background: #F4B82A; }
+        .dot-g { background: #2E7D32; }
+
+        .window-url {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #6E6A64;
+        }
+
+        .window-body {
+            padding: 18px;
+            background: #FFF9F0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .phone-card {
+            background: #FFFFFF;
+            border: 2.5px solid #242424;
+            border-radius: 14px;
+            box-shadow: 4px 4px 0 #242424;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .phone-head {
+            background: #D83B2D;
+            color: #FFFFFF;
+            padding: 8px 12px;
+            border-bottom: 2px solid #242424;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10.5px;
+            font-weight: 700;
+        }
+
+        .phone-head.med {
+            background: #236A91;
+        }
+
+        .phone-content {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .dish-thumb {
+            width: 100%;
+            height: 112px;
+            object-fit: cover;
+            border-radius: 9px;
+            border: 2px solid #242424;
+            display: block;
+        }
+
+        .dish-title {
+            font-family: 'Baloo 2', sans-serif;
+            font-size: 17px;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .dish-sub {
+            font-size: 11px;
+            color: #6E6A64;
+            font-weight: 500;
+        }
+
+        .voucher-box {
+            margin-top: auto;
+            background: #FFF5E1;
+            border: 2px dashed #242424;
+            border-radius: 9px;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .voucher-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            color: #242424;
+        }
+
+        .voucher-status {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9.5px;
+            font-weight: 700;
+            color: #2E7D32;
+        }
+
+        .checkin-hero {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #FFF5E1;
+            border: 2px solid #242424;
+            border-radius: 10px;
+            padding: 8px 10px;
+        }
+
+        .checkin-hero img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .checkin-title {
+            font-family: 'Baloo 2', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .checkin-badge {
+            display: inline-block;
+            margin-top: 3px;
+            background: #2E7D32;
+            color: #FFFFFF;
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9.5px;
+            font-weight: 700;
+        }
+
+        .ops-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-top: 2px;
+        }
+
+        .ops-item {
+            background: #FFF9F0;
+            border: 2px solid #242424;
+            border-radius: 8px;
+            padding: 7px 9px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .ops-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 5px;
+            border: 1.5px solid #242424;
+            background: #F4B82A;
+        }
+
+        .floating-pill {
+            position: absolute;
+            right: -10px;
+            bottom: -18px;
+            background: #F4B82A;
+            border: 2.5px solid #242424;
+            border-radius: 10px;
+            box-shadow: 4px 4px 0 #242424;
+            padding: 7px 14px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 700;
+            color: #242424;
+        }
+    </style>
+</head>
+<body>
+    <div id="og-card">
+        <div class="left">
+            <div class="eyebrow">Mobile + Web // React Native</div>
+
+            <div class="brand">
+                <div class="logo-box">
+                    <img src="assets/images/paelito-icon.png" alt="Ícone Paelito" />
+                </div>
+                <div class="brand-name">Paelito App</div>
+            </div>
+
+            <h1 class="headline">
+                Compra via Pix, voucher QR Code e check-in offline
+            </h1>
+
+            <p class="subtitle">
+                Aplicativo da Paella Beneficente ABADEUS para compradores, voluntários, parceiros e gestão em tempo real no dia do evento
+            </p>
+
+            <div class="badges">
+                <span class="badge b-med">React Native</span>
+                <span class="badge b-tomate">Expo</span>
+                <span class="badge b-acafrao">SQLite Offline</span>
+                <span class="badge b-verde">QR Camera</span>
+                <span class="badge b-creme">CSV Export</span>
+            </div>
+
+            <div class="repo-url">github.com/franboisefran/sgpb-app</div>
+        </div>
+
+        <div class="right">
+            <div class="window">
+                <div class="window-bar">
+                    <div class="dots">
+                        <span class="dot dot-r"></span>
+                        <span class="dot dot-y"></span>
+                        <span class="dot dot-g"></span>
+                    </div>
+                    <span class="window-url">sgpb-app // buyer & volunteer flow</span>
+                </div>
+
+                <div class="window-body">
+                    <div class="phone-card">
+                        <div class="phone-head">
+                            <span>COMPRADOR</span>
+                            <span>PIX + VOUCHER</span>
+                        </div>
+                        <div class="phone-content">
+                            <img class="dish-thumb" src="assets/images/purpose-paella.jpg" alt="Paella Beneficente" />
+                            <div>
+                                <div class="dish-title">Paella Beneficente</div>
+                                <div class="dish-sub">Combo Paelito · Doação opcional · Código parceiro</div>
+                            </div>
+                            <div class="voucher-box">
+                                <div>
+                                    <div class="voucher-code">REC-2026-0412</div>
+                                    <div class="voucher-status">✓ PAGO · PRONTO P/ RETIRADA</div>
+                                </div>
+                                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#242424" stroke-width="2">
+                                    <rect x="3" y="3" width="7" height="7" />
+                                    <rect x="14" y="3" width="7" height="7" />
+                                    <rect x="3" y="14" width="7" height="7" />
+                                    <path d="M14 14h3v3h-3zM20 14h1v1h-1zM14 20h3v1h-3zM19 19h2v2h-2z" fill="#242424" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="phone-card">
+                        <div class="phone-head med">
+                            <span>OPERAÇÃO</span>
+                            <span>CHECK-IN + ADMIN</span>
+                        </div>
+                        <div class="phone-content">
+                            <div class="checkin-hero">
+                                <img src="assets/images/paelito-mascot.png" alt="Mascote Paelito" />
+                                <div>
+                                    <div class="checkin-title">Modo Contingência</div>
+                                    <span class="checkin-badge">SQLITE SYNC ATIVO</span>
+                                </div>
+                            </div>
+
+                            <div class="ops-list">
+                                <div class="ops-item">
+                                    <span>Scanner QR único</span>
+                                    <span class="ops-tag">ANTI-FRAUDE</span>
+                                </div>
+                                <div class="ops-item">
+                                    <span>Fila local offline</span>
+                                    <span class="ops-tag">SQLITE</span>
+                                </div>
+                                <div class="ops-item">
+                                    <span>4 perfis de acesso</span>
+                                    <span class="ops-tag">RBAC</span>
+                                </div>
+                                <div class="ops-item">
+                                    <span>Dashboard + CSV</span>
+                                    <span class="ops-tag">ADMIN</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="floating-pill">✓ 4 PERFIS • QR CODE + SQLITE OFFLINE</div>
+        </div>
+    </div>
+</body>
+</html>
