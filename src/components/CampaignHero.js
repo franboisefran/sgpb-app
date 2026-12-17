@@ -191,13 +191,16 @@ const styles = StyleSheet.create({
   },
   heroImageWrapper: { height: 185, position: 'relative' },
   heroImage: { width: '100%', height: '100%' },
-  heroOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.48)' },
+  heroOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.58)' },
   heroImageTextWrap: { position: 'absolute', bottom: 12, left: 12, right: 110 },
   heroRecipeTag: {
-    fontSize: 10,
+    fontSize: 11,
     fontFamily: FONTS.bodyBold,
     color: COLORS.acafrao,
     letterSpacing: 0.4,
+    textShadowColor: 'rgba(0,0,0,0.9)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
   },
   heroDishTitle: {
     fontSize: 17,
@@ -205,6 +208,9 @@ const styles = StyleSheet.create({
     color: COLORS.branco,
     lineHeight: 22,
     marginTop: 2,
+    textShadowColor: 'rgba(0,0,0,0.9)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 6,
   },
   beneficenteBadge: {
     position: 'absolute',
