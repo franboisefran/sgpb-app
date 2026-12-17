@@ -16,7 +16,7 @@ const INITIAL_USERS = [
   { id: 1, name: 'Administrador ABADEUS', email: 'admin@abadeus.com.br', password: 'ADM123', role: 'ADMIN' },
   { id: 2, name: 'Voluntário drive-thru', email: 'voluntario@abadeus.com.br', password: 'VOL123', role: 'VOLUNTEER' },
   { id: 3, name: 'Parceiro ponto de venda', email: 'parceiro@abadeus.com.br', password: 'PAR123', role: 'PARTNER' },
-  { id: 4, name: 'Cliente', email: 'cliente@email.com', password: '123456', role: 'BUYER' },
+  { id: 4, name: 'Ana Clara Medeiros', email: 'cliente@email.com', password: '123456', role: 'BUYER' },
 ];
 
 const INITIAL_PRODUCTS = [
@@ -48,28 +48,141 @@ const INITIAL_PRODUCTS = [
   { id: 17, name: 'Suco integral', description: 'Garrafa 300mL', price: 8.0, stock_limit: 150 },
 ];
 
+const minutesAgoIso = (mins) => new Date(Date.now() - mins * 60 * 1000).toISOString();
+
+const INITIAL_ORDERS = [
+  // Pedidos do Cliente logado (user_id: 4)
+  {
+    order_number: 'PAEL-1001',
+    user_id: 4,
+    buyer_name: 'Ana Clara Medeiros',
+    product_name: 'Paella de frutos do mar (2 pessoas)',
+    quantity: 1,
+    total_amount: 100.0,
+    status: 'PAID',
+    picked_up: 0,
+    picked_up_at: null,
+    created_at: minutesAgoIso(18),
+  },
+  {
+    order_number: 'PAEL-1002',
+    user_id: 4,
+    buyer_name: 'Ana Clara Medeiros',
+    product_name: 'Combo Paelito carnes',
+    quantity: 2,
+    total_amount: 120.0,
+    status: 'PENDING',
+    picked_up: 0,
+    picked_up_at: null,
+    created_at: minutesAgoIso(9),
+  },
+  {
+    order_number: 'PAEL-1003',
+    user_id: 4,
+    buyer_name: 'Ana Clara Medeiros',
+    product_name: 'Paella de carnes (4 pessoas)',
+    quantity: 1,
+    total_amount: 165.0,
+    status: 'PAID',
+    picked_up: 1,
+    picked_up_at: '11:48',
+    created_at: minutesAgoIso(95),
+  },
+
+  // Pedidos de outros apoiadores (visão Admin / Check-in)
+  {
+    order_number: 'PAEL-1004',
+    user_id: 3,
+    buyer_name: 'Mariana Silveira',
+    product_name: 'Paella de frutos do mar (4 pessoas)',
+    quantity: 2,
+    total_amount: 365.0,
+    status: 'PAID',
+    picked_up: 1,
+    picked_up_at: '11:36',
+    created_at: minutesAgoIso(110),
+  },
+  {
+    order_number: 'PAEL-1005',
+    user_id: 3,
+    buyer_name: 'Rafael Mazzucco',
+    product_name: 'Combo Paelito frutos do mar',
+    quantity: 3,
+    total_amount: 200.0,
+    status: 'PAID',
+    picked_up: 1,
+    picked_up_at: '11:52',
+    created_at: minutesAgoIso(84),
+  },
+  {
+    order_number: 'PAEL-1006',
+    user_id: 3,
+    buyer_name: 'Camila Sartor',
+    product_name: 'Paella veggie (2 pessoas)',
+    quantity: 1,
+    total_amount: 80.0,
+    status: 'PAID',
+    picked_up: 0,
+    picked_up_at: null,
+    created_at: minutesAgoIso(52),
+  },
+  {
+    order_number: 'PAEL-1007',
+    user_id: 3,
+    buyer_name: 'Lucas Rosso',
+    product_name: 'Paella de carnes (2 pessoas)',
+    quantity: 2,
+    total_amount: 170.0,
+    status: 'PAID',
+    picked_up: 1,
+    picked_up_at: '12:04',
+    created_at: minutesAgoIso(71),
+  },
+  {
+    order_number: 'PAEL-1008',
+    user_id: 3,
+    buyer_name: 'Beatriz Colombo',
+    product_name: 'Combo Paelito veggie',
+    quantity: 2,
+    total_amount: 115.0,
+    status: 'PAID',
+    picked_up: 0,
+    picked_up_at: null,
+    created_at: minutesAgoIso(34),
+  },
+  {
+    order_number: 'PAEL-1009',
+    user_id: 3,
+    buyer_name: 'Eduardo Dagostin',
+    product_name: 'Paella de frutos do mar (individual)',
+    quantity: 3,
+    total_amount: 150.0,
+    status: 'PENDING',
+    picked_up: 0,
+    picked_up_at: null,
+    created_at: minutesAgoIso(21),
+  },
+  {
+    order_number: 'PAEL-1010',
+    user_id: 3,
+    buyer_name: 'Patrícia Nuernberg',
+    product_name: 'Paella de carnes (4 pessoas)',
+    quantity: 1,
+    total_amount: 165.0,
+    status: 'PAID',
+    picked_up: 1,
+    picked_up_at: '12:15',
+    created_at: minutesAgoIso(60),
+  },
+];
+
 function seedMemoryStore() {
   if (memoryStore.initialized) return;
   memoryStore.initialized = true;
 
   memoryStore.users = INITIAL_USERS.map((u) => ({ ...u }));
   memoryStore.products = INITIAL_PRODUCTS.map((p) => ({ ...p }));
-
-  memoryStore.orders = [
-    {
-      id: 1,
-      order_number: 'PAEL-1001',
-      user_id: 4,
-      buyer_name: 'Cliente',
-      product_name: 'Paella de carnes (4 pessoas)',
-      quantity: 1,
-      total_amount: 160.0,
-      status: 'PAID',
-      picked_up: 0,
-      picked_up_at: null,
-      created_at: new Date().toISOString(),
-    },
-  ];
+  memoryStore.orders = INITIAL_ORDERS.map((o, idx) => ({ id: idx + 1, ...o }));
 }
 
 export function initLocalDatabase() {
@@ -127,12 +240,28 @@ export function initLocalDatabase() {
         [prod.id, prod.name, prod.description, prod.price, prod.stock_limit]
       );
     }
+  }
 
-    db.runSync(
-      `INSERT INTO orders (order_number, user_id, buyer_name, product_name, quantity, total_amount, status, picked_up, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      ['PAEL-1001', 4, 'Cliente', 'Paella de carnes (4 pessoas)', 1, 160.0, 'PAID', 0, new Date().toISOString()]
-    );
+  const orderCount = db.getFirstSync('SELECT COUNT(*) as count FROM orders');
+  if (orderCount.count <= 1) {
+    for (const order of INITIAL_ORDERS) {
+      db.runSync(
+        `INSERT OR IGNORE INTO orders (order_number, user_id, buyer_name, product_name, quantity, total_amount, status, picked_up, picked_up_at, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          order.order_number,
+          order.user_id,
+          order.buyer_name,
+          order.product_name,
+          order.quantity,
+          order.total_amount,
+          order.status,
+          order.picked_up,
+          order.picked_up_at,
+          order.created_at,
+        ]
+      );
+    }
   }
 }
 
