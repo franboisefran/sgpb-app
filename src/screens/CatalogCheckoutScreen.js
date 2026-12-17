@@ -106,7 +106,15 @@ export default function CatalogCheckoutScreen({
   const [includeDonation, setIncludeDonation] = useState(false);
   const [fullName, setFullName] = useState(user?.name || '');
   const [email, setEmail] = useState(user?.email || '');
-  const [whatsapp, setWhatsapp] = useState(user?.phone || '');
+  const formatPhone = (value = '') => {
+    const digits = String(value).replace(/\D/g, '').slice(0, 11);
+    if (digits.length <= 2) return digits ? `(${digits}` : '';
+    if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+    if (digits.length <= 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+  };
+
+  const [whatsapp, setWhatsapp] = useState(formatPhone(user?.phone || ''));
   const [couponCode, setCouponCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [pendingOrder, setPendingOrder] = useState(null);
@@ -546,7 +554,8 @@ export default function CatalogCheckoutScreen({
         <TextInput
           style={styles.input}
           value={whatsapp}
-          onChangeText={setWhatsapp}
+          onChangeText={(text) => setWhatsapp(formatPhone(text))}
+          maxLength={15}
           keyboardType="phone-pad"
           placeholder="(48) 99999-9999"
           placeholderTextColor={COLORS.cinzaTexto}

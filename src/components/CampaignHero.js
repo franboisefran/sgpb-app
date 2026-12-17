@@ -37,7 +37,7 @@ export default function CampaignHero({ onOrderPress }) {
       {/* Card principal com foto */}
       <View style={styles.heroCard}>
         <View style={styles.heroImageWrapper}>
-          <Image source={require('../../assets/images/purpose-paella.jpg')} style={styles.heroImage} />
+          <Image source={require('../../assets/images/seafood-paella.png')} style={styles.heroImage} />
           <View style={styles.heroOverlay} />
           <View style={styles.heroImageTextWrap}>
             <Text style={styles.heroRecipeTag}>Receita tradicional</Text>
