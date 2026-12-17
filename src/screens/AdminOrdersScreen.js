@@ -18,6 +18,38 @@ import { FONTS } from '../theme/fonts';
 import AdminOrderCard from '../components/AdminOrderCard';
 import { api } from '../services/api';
 
+const formatBRL = (value) =>
+  Number(value || 0).toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+const formatPhone = (raw) => {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (digits.length === 11) {
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+  }
+  if (digits.length === 10) {
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+  }
+  return raw || 'Sem telefone';
+};
+
+const formatOrderTime = (iso) => {
+  if (!iso) return 'Hoje';
+  const normalized = /[zZ]|[+-]\d{2}:\d{2}$/.test(iso) ? iso : `${iso}Z`;
+  const date = new Date(normalized);
+  if (Number.isNaN(date.getTime())) return 'Hoje';
+  return date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+};
+
+const ORIGIN_META = {
+  APP: { label: 'App', icon: 'phone-portrait-outline' },
+  WEB: { label: 'Site', icon: 'globe-outline' },
+  PARTNER: { label: 'Parceiro', icon: 'people-outline' },
+  BALCAO: { label: 'Balcão', icon: 'storefront-outline' },
+};
+
 export default function AdminOrdersScreen({ user }) {
   const isAdmin = user?.role === 'ADMIN';
   const [orders, setOrders] = useState([]);
@@ -42,7 +74,12 @@ export default function AdminOrdersScreen({ user }) {
 
       if (dash) setMetrics(dash);
 
-      const mapped = (rawOrders || []).map((o) => {
+      const list = rawOrders || [];
+      const itemsPerOrder = await Promise.all(
+        list.map((o) => api.getOrderItems(o.id).catch(() => []))
+      );
+
+      const mapped = list.map((o, idx) => {
         const uiStatus =
           o.status === 'PAID'
             ? 'PAID_WAITING'
@@ -52,6 +89,21 @@ export default function AdminOrdersScreen({ user }) {
             ? 'PENDING_PIX'
             : o.status;
 
+        const originInfo = ORIGIN_META[o.origin] || {
+          label: o.origin || 'App',
+          icon: 'storefront-outline',
+        };
+
+        const orderItems = itemsPerOrder[idx] || [];
+        const itemsSummary =
+          orderItems.length > 0
+            ? orderItems
+                .map((item) => `${item.quantity}x ${item.product?.name || 'Item'}`)
+                .join(' · ')
+            : `Pedido #${o.orderNumber}`;
+
+        const totalUnits = orderItems.reduce((acc, item) => acc + Number(item.quantity || 0), 0);
+
         return {
           id: o.id,
           rawOrderNumber: o.orderNumber,
@@ -59,23 +111,19 @@ export default function AdminOrdersScreen({ user }) {
           status: uiStatus,
           rawStatus: o.status,
           amount: Number(o.totalAmount || 0),
-          timeLabel: o.createdAt
-            ? new Date(o.createdAt).toLocaleTimeString('pt-BR', {
-                hour: '2-digit',
-                minute: '2-digit',
-              })
-            : 'Hoje',
-          customer: o.user?.name || 'Cliente',
-          phone: o.user?.phone || '(48) 99842-1082',
-          itemsSummary: `Pedido #${o.orderNumber} (${o.origin || 'APP'})`,
-          channelTag: `Origem: ${o.origin || 'APP'}`,
-          channelIcon: 'storefront-outline',
+          timeLabel: formatOrderTime(o.createdAt),
+          customer: o.user?.name || 'Apoiador',
+          phone: formatPhone(o.user?.phone),
+          itemsSummary,
+          unitPriceNote: totalUnits > 0 ? `${totalUnits} un` : null,
+          channelTag: `Canal: ${originInfo.label}`,
+          channelIcon: originInfo.icon,
           extraBadge:
             Number(o.donationAmount) > 0
-              ? `+ R$ ${Number(o.donationAmount).toFixed(2).replace('.', ',')} doação`
+              ? `+ R$ ${formatBRL(o.donationAmount)} doação`
               : null,
           validatedBy: o.status === 'PICKED_UP' ? 'Retirada validada' : null,
-          pixId: `Status API: ${o.status}`,
+          pixId: null,
         };
       });
 
@@ -223,7 +271,7 @@ export default function AdminOrdersScreen({ user }) {
           <View style={[styles.statBox, styles.statBoxPrimary]}>
             <Text style={styles.statOverlineLight}>Arrecadação confirmada</Text>
             <Text style={styles.statBigValueLight}>
-              R$ {Number(metrics.confirmedRevenue || 0).toFixed(2).replace('.', ',')}
+              R$ {formatBRL(metrics.confirmedRevenue)}
             </Text>
           </View>
 
@@ -236,7 +284,7 @@ export default function AdminOrdersScreen({ user }) {
             <View style={styles.statSmallBox}>
               <Text style={styles.statSmallLabel}>Ticket médio</Text>
               <Text style={[styles.statSmallValue, { color: COLORS.mediterraneo }]}>
-                R$ {Number(metrics.averageTicket || 0).toFixed(2).replace('.', ',')}
+                R$ {formatBRL(metrics.averageTicket)}
               </Text>
             </View>
           </View>

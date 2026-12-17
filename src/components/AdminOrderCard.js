@@ -4,6 +4,12 @@ import { Ionicons, Feather } from '@expo/vector-icons';
 import { COLORS } from '../theme/colors';
 import { FONTS } from '../theme/fonts';
 
+const formatBRL = (value) =>
+  Number(value || 0).toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
 export default function AdminOrderCard({
   order,
   onMarkDelivered,
@@ -98,7 +104,7 @@ export default function AdminOrderCard({
 
         <View style={{ alignItems: 'flex-end' }}>
           <Text style={styles.amountText}>
-            R$ {Number(order.amount).toFixed(2).replace('.', ',')}
+            R$ {formatBRL(order.amount)}
           </Text>
           <Text
             style={[
@@ -180,7 +186,7 @@ export default function AdminOrderCard({
               <Ionicons name="checkmark-circle" size={14} color="#2E7D32" />
               <Text style={styles.validatorText}>{order.validatedBy}</Text>
             </View>
-            <Text style={styles.pixIdText}>{order.pixId}</Text>
+            {order.pixId ? <Text style={styles.pixIdText}>{order.pixId}</Text> : null}
           </View>
           <TouchableOpacity
             style={styles.receiptLinkBtn}
