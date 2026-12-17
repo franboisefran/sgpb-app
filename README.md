@@ -14,11 +14,26 @@ Projeto acadêmico do curso de **Ciência da Computação/UNESC** para as discip
 
 ## Capturas de tela
 
+### Jornada do apoiador
 <p align="center">
-  <img src="./assets/screenshots/splash.jpeg" alt="Tela inicial (Splash) do Paelito" width="205" />
-  <img src="./assets/screenshots/home.jpeg" alt="Tela principal da campanha" width="205" />
-  <img src="./assets/screenshots/login.jpeg" alt="Tela de acesso do apoiador" width="205" />
-  <img src="./assets/screenshots/checkin.jpeg" alt="Tela de check-in do admin e leitor de QR Code" width="205" />
+  <img src="./assets/screenshots/cliente-inicio.jpeg" alt="Tela inicial do apoiador com campanha e impacto social" width="195" />
+  <img src="./assets/screenshots/cliente-cardapio.jpeg" alt="Cardápio solidário com variações de paellas e preços" width="195" />
+  <img src="./assets/screenshots/cliente-pedidos.jpeg" alt="Meus ingressos e pedidos do apoiador" width="195" />
+  <img src="./assets/screenshots/cliente-evento.jpeg" alt="História do evento e impacto social da ABADEUS" width="195" />
+</p>
+
+### Administração & Check-in
+<p align="center">
+  <img src="./assets/screenshots/admin-inicio.jpeg" alt="Painel administrativo com arrecadação, porções e retiradas" width="195" />
+  <img src="./assets/screenshots/admin-pedidos.jpeg" alt="Gestão de pedidos com filtros, busca e exportação CSV" width="195" />
+  <img src="./assets/screenshots/admin-checkin.jpeg" alt="Check-in com leitor de QR Code e validação por código" width="195" />
+  <img src="./assets/screenshots/admin-estoque.jpeg" alt="Controle de estoque e lotes em tempo real" width="195" />
+</p>
+
+### Ponto de venda parceiro
+<p align="center">
+  <img src="./assets/screenshots/parceiro-portal.jpeg" alt="Portal restrito do ponto de venda parceiro" width="195" />
+  <img src="./assets/screenshots/parceiro-venda.jpeg" alt="Modal de registro de venda presencial pelo parceiro" width="195" />
 </p>
 
 ---
