@@ -443,7 +443,7 @@ export default function AuthScreen({ onLoginSuccess }) {
                 )}
 
                 <View onLayout={registerFieldY('buyerEmail')}>
-                  <Text style={styles.inputLabel}>E-mail para recibo e QR Code</Text>
+                  <Text style={styles.inputLabel}>E-mail</Text>
                   <TextInput
                     ref={buyerEmailRef}
                     style={styles.input}

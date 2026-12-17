@@ -164,7 +164,7 @@ export default function AdminCheckinScreen({ user }) {
       setCurrentTicket(null);
       Alert.alert(
         'Entrega confirmada!',
-        `Recibo ${receipt.receiptCode} emitido com sucesso! Próximo da fila!`
+        `Comprovante ${receipt.receiptCode} validado com sucesso! Próximo da fila!`
       );
     } catch (err) {
       Alert.alert('Erro na validação', err.message);

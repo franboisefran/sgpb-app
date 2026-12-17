@@ -121,7 +121,7 @@ export default function PaidOrderTicketCard({ order }) {
             <Text style={styles.receiptMeta}>
               Origem: {order.origin || 'APP'}
             </Text>
-            <Text style={styles.receiptMeta}>Recibo #{order.receiptNumber || order.orderNumber}</Text>
+            <Text style={styles.receiptMeta}>Comprovante #{order.receiptNumber || order.orderNumber}</Text>
           </View>
         </View>
 

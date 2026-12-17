@@ -185,11 +185,11 @@ export default function AdminOrderCard({
           <TouchableOpacity
             style={styles.receiptLinkBtn}
             onPress={() =>
-              Alert.alert('Recibo oficial', `Recibo REC-${order.code.replace('#', '')} emitido`)
+              Alert.alert('Comprovante', `Comprovante #${order.code.replace('#', '')} confirmado`)
             }
           >
             <Feather name="file-text" size={13} color={COLORS.mediterraneo} />
-            <Text style={styles.receiptLinkText}>Ver recibo</Text>
+            <Text style={styles.receiptLinkText}>Ver comprovante</Text>
           </TouchableOpacity>
         </View>
       )}
