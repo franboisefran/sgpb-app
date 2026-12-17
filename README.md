@@ -15,10 +15,10 @@ Projeto acadêmico do curso de **Ciência da Computação/UNESC** para as discip
 ## Capturas de tela
 
 <p align="center">
-  <img src="./assets/screenshots/splash.jpg" alt="Tela inicial (Splash) do Paelito" width="205" />
-  <img src="./assets/screenshots/home.jpg" alt="Tela principal da campanha" width="205" />
-  <img src="./assets/screenshots/login.jpg" alt="Tela de acesso do apoiador" width="205" />
-  <img src="./assets/screenshots/checkin.jpg" alt="Tela de check-in do admin e leitor de QR Code" width="205" />
+  <img src="./assets/screenshots/splash.jpeg" alt="Tela inicial (Splash) do Paelito" width="205" />
+  <img src="./assets/screenshots/home.jpeg" alt="Tela principal da campanha" width="205" />
+  <img src="./assets/screenshots/login.jpeg" alt="Tela de acesso do apoiador" width="205" />
+  <img src="./assets/screenshots/checkin.jpeg" alt="Tela de check-in do admin e leitor de QR Code" width="205" />
 </p>
 
 ---
